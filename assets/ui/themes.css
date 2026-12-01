@@ -142,13 +142,13 @@
     radial-gradient(circle at 17px 37px, #fff4dfc9 1px, transparent 2px),
     radial-gradient(circle at 90px 89px, #fff4dfaa 1.5px, transparent 2.5px);
   background-size: 128px 128px;
-  animation: fv-snowfall 18s linear infinite;
+  animation: var(--fv-snow-animation, fv-snowfall 18s linear infinite);
 }
 @keyframes fv-snowfall {
   to { transform: translateY(128px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-fv-theme="christmas"] .app:has(.screen.active)::after { animation: none; }
+  :root { --fv-snow-animation: none; }
 }
 
 
