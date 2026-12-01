@@ -177,7 +177,7 @@
   function playLostGifts(day) {
     showPanel("Els regals perduts", "Ajuda el Pare Noel a entregar els regals. Tria el regal amb la resposta correcta.");
     challenge.classList.remove("hidden");
-    const questions = fasiaAdventCreateQuestions();
+    const questions = fasiaAdventCreateQuestions(day.operation);
     const choices = $("#adventChoices");
     const feedback = $("#adventFeedback");
     const next = $("#adventNext");
@@ -186,10 +186,10 @@
     let delivered = 0;
 
     function renderQuestion() {
-      const { a, b, correct, choices: answers } = questions[index];
+      const { expression, correct, choices: answers } = questions[index];
       const label = () => `Pregunta ${index + 1} de 10 · Regals entregats ${delivered} de 10`;
       progress.textContent = label();
-      $("#adventSum").textContent = `${a} + ${b}`;
+      $("#adventSum").textContent = expression;
       feedback.textContent = "";
       next.classList.add("hidden");
       choices.replaceChildren();
@@ -209,7 +209,7 @@
             feedback.textContent = "Regal entregat! 🎁";
           } else feedback.textContent = `La resposta correcta és ${correct}.`;
           progress.textContent = label();
-          next.textContent = index === 9 ? "Veure el resultat" : "Següent suma";
+          next.textContent = index === 9 ? "Veure el resultat" : day.operation === "subtract" ? "Següent resta" : "Següent suma";
           next.classList.remove("hidden");
           next.focus();
         };

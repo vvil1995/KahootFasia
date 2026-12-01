@@ -1,0 +1,185 @@
+/* Portal themes. Standalone games and Advent keep their own visual styles. */
+:root {
+  --fv-night: #080c22;
+  --fv-base: #17143f;
+  --fv-mid: #302274;
+  --fv-edge: #163a68;
+  --fv-accent: #714cf8;
+  --fv-accent-deep: #302274;
+  --fv-alt: #2d9cff;
+  --fv-gold: #bc9cff;
+  --fv-ink: #f5efff;
+  --fv-soft: #d9dcff;
+  --fv-paper: #f5efff;
+  --fv-paper-shade: #e8e4ff;
+  --fv-paper-ink: #251849;
+  --fv-paper-accent: #4a2d91;
+  --fv-glow: #8d28ff42;
+}
+
+:root[data-fv-theme="christmas"] {
+  --fv-night: #071d17;
+  --fv-base: #102F26;
+  --fv-mid: #216344;
+  --fv-edge: #163f32;
+  --fv-accent: #A62235;
+  --fv-accent-deep: #75192b;
+  --fv-alt: #36825d;
+  --fv-gold: #E7C36A;
+  --fv-ink: #FFF4DF;
+  --fv-soft: #e8d9bc;
+  --fv-paper: #FFF4DF;
+  --fv-paper-shade: #ead8b3;
+  --fv-paper-ink: #102F26;
+  --fv-paper-accent: #75192b;
+  --fv-glow: #e7c36a42;
+}
+
+:root {
+  --fv-ground: radial-gradient(ellipse at 18% 0%, var(--fv-mid), transparent 58%),
+    radial-gradient(ellipse at 94% 28%, var(--fv-edge), transparent 52%),
+    linear-gradient(160deg, var(--fv-base), var(--fv-night) 76%);
+  --fv-panel: linear-gradient(130deg, var(--fv-mid), var(--fv-base) 68%, var(--fv-night));
+  --fv-page: linear-gradient(155deg, var(--fv-paper), var(--fv-paper-shade));
+  --fv-primary: linear-gradient(150deg, var(--fv-accent), var(--fv-accent-deep));
+  --fv-secondary: linear-gradient(150deg, var(--fv-mid), var(--fv-edge));
+  --fv-shadow: 0 16px 42px #0005, inset 0 1px #fff3;
+}
+
+:is(#profileHome, #gameSelector.screen, #challengesHome, #framesHome, #titlesHome,
+    #trophiesHome, #charactersHome, #characterDetail, #profileGameCode) {
+  background: var(--fv-ground);
+  color: var(--fv-ink);
+}
+
+#home.fasiaverse-home { background-color: var(--fv-night) !important; }
+#home .fv-login-card,
+.game-selector-hero,
+.challenges-hero,
+.profile-collection-card,
+.challenge-puzzle-panel,
+:is(#framesHome, #titlesHome) :is(.frame-shop-card:not(.owned), .title-card:not(.equipped), .frames-shop-wallet, .titles-count-box),
+:is(#trophiesHome, #charactersHome, #characterDetail, #profileGameCode) .hero {
+  background: var(--fv-panel);
+  border: 1px solid var(--fv-gold);
+  color: var(--fv-ink);
+  box-shadow: var(--fv-shadow);
+}
+#home .fv-login-card { box-shadow: var(--fv-shadow), 0 0 35px var(--fv-glow); }
+#home .fv-login-card :is(h1, .fv-sub) { color: var(--fv-ink); }
+#home #entryCode.fv-name { border-color: var(--fv-gold); }
+#home #enterBtn.fv-enter,
+#profileHome :is(.profile-nav-btn.play, .profile-panel-link.filled),
+#openGameCode,
+#challengesHome .challenge-tab.active {
+  background: var(--fv-primary);
+  color: var(--fv-ink);
+}
+#home .fv-professor-btn,
+#profileHome .profile-nav-btn:not(.play),
+:is(#gameSelector, #challengesHome, #framesHome, #titlesHome, #trophiesHome,
+    #charactersHome, #characterDetail, #profileGameCode) :is(.btn.secondary, .frames-back-btn, .titles-back-btn) {
+  background: var(--fv-secondary);
+  border: 1px solid var(--fv-gold);
+  color: var(--fv-ink);
+}
+#profileHome .profile-bottom-nav {
+  background: var(--fv-base);
+  border: 1px solid var(--fv-gold);
+  box-shadow: var(--fv-shadow);
+}
+#profileHome :is(.profile-top-card, .profile-panel),
+#challengesHome :is(.challenges-summary, .challenge-card, .challenge-tab:not(.active)),
+:is(#trophiesHome, #charactersHome, #characterDetail, #profileGameCode) :is(.card, .profile-character-card, .skin-shop-card) {
+  background: var(--fv-page);
+  color: var(--fv-paper-ink);
+  border-color: var(--fv-gold);
+  box-shadow: var(--fv-shadow);
+}
+#profileHome :is(.profile-display-name, .profile-panel-main, .profile-coins-label),
+#challengesHome .challenge-card h3 { color: var(--fv-paper-ink); }
+#profileHome :is(.profile-kicker, .profile-panel-title),
+#challengesHome .challenges-summary b { color: var(--fv-paper-accent); }
+#profileHome .profile-collection-icon { background: var(--fv-primary); }
+#profileHome :is(.profile-collection-kicker, .profile-collection-arrow),
+:is(#framesHome, #titlesHome) :is(.frames-kicker, .titles-kicker) { color: var(--fv-gold); }
+#profileHome .profile-collection-copy small,
+.game-selector-hero p,
+.challenges-hero p,
+:is(#trophiesHome, #charactersHome, #characterDetail, #profileGameCode) .hero .muted { color: var(--fv-soft); }
+#gameSelector .game-choice { box-shadow: 0 0 0 1px var(--fv-gold), var(--fv-shadow); }
+#gameSelector .game-selector-back { border-color: var(--fv-gold) !important; }
+
+/* The light string sits in the header trim, clear of the text and buttons. */
+[data-fv-theme="christmas"] #profileHome .profile-top-card { position: relative; }
+[data-fv-theme="christmas"] :is(#home .fv-login-card, #profileHome .profile-top-card,
+    .game-selector-hero, .challenges-hero)::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 12px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 4px 5px at 12px 6px, #fff4df 32%, #e7c36a 57%, #e7c36a40 100%, transparent),
+    radial-gradient(ellipse 4px 5px at 36px 6px, #ffd8cf 32%, #e24c5d 57%, #e24c5d40 100%, transparent),
+    radial-gradient(ellipse 4px 5px at 60px 6px, #e1ffed 32%, #5be3a0 57%, #5be3a040 100%, transparent);
+  background-size: 72px 12px;
+  border-top: 1px solid #e7c36a77;
+}
+
+/* One small texture layer moved by transform. It never captures input. */
+[data-fv-theme="christmas"] .app:has(:is(#home, #profileHome, #gameSelector).active)::after {
+  content: "";
+  position: fixed;
+  inset: -128px 0 0;
+  z-index: 31;
+  opacity: .48;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 17px 37px, #fff4dfc9 1px, transparent 2px),
+    radial-gradient(circle at 90px 89px, #fff4dfaa 1.5px, transparent 2.5px);
+  background-size: 128px 128px;
+  animation: fv-snowfall 18s linear infinite;
+}
+@keyframes fv-snowfall {
+  to { transform: translateY(128px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fv-theme="christmas"] .app:has(.screen.active)::after { animation: none; }
+}
+
+
+@media (max-width: 900px) {
+  #home.fasiaverse-home.active {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-width: 0;
+    min-height: 100svh;
+    padding: clamp(150px, 49vw, 430px) 12px 24px;
+  }
+  #home .fv-login-card,
+  #home .fv-professor-btn {
+    position: relative;
+    inset: auto;
+    transform: none;
+    z-index: 1;
+  }
+  #home .fv-login-card { width: min(460px, 100%); }
+  #home .fv-professor-btn { order: 1; }
+  #profileHome .profile-top-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  #profileHome .profile-coins-area { grid-column: 1 / -1; }
+}
+
+@media (max-width: 620px) {
+  #profileHome .profile-top-card,
+  #profileHome .profile-panel { padding-inline: 14px; min-width: 0; }
+  #profileHome .profile-avatar-zone { max-width: 100%; }
+  #profileHome .profile-collection-card { grid-template-columns: 46px minmax(0, 1fr) 20px; padding-inline: 12px; gap: 10px; }
+  #profileHome .profile-collection-icon { width: 46px; height: 46px; }
+  #profileHome .profile-collection-arrow { font-size: 32px; }
+}

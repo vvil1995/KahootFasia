@@ -9,16 +9,29 @@ function fasiaAdventShuffle(values) {
   return shuffled;
 }
 
-function fasiaAdventCreateQuestions() {
-  const sums = [];
-  for (let a = 1; a <= 5; a++) {
-    for (let b = a; a + b <= 10; b++) sums.push([a, b]);
+function fasiaAdventCreateQuestions(operation) {
+  const subtraction = operation === "subtract";
+  const pairs = [];
+  if (subtraction) {
+    for (let a = 0; a <= 10; a++) {
+      for (let b = 0; b <= a; b++) pairs.push([a, b]);
+    }
+  } else {
+    for (let a = 1; a <= 5; a++) {
+      for (let b = a; a + b <= 10; b++) pairs.push([a, b]);
+    }
   }
-  return fasiaAdventShuffle(sums).slice(0, 10).map(pair => {
-    const [a, b] = fasiaAdventShuffle(pair);
-    const correct = a + b;
-    const distractors = Array.from({ length: 10 }, (_, i) => i + 1)
+
+  return fasiaAdventShuffle(pairs).slice(0, 10).map(pair => {
+    const [a, b] = subtraction ? pair : fasiaAdventShuffle(pair);
+    const correct = subtraction ? a - b : a + b;
+    const minAnswer = subtraction ? 0 : 1;
+    const distractors = Array.from({ length: 11 - minAnswer }, (_, i) => i + minAnswer)
       .filter(value => value !== correct && Math.abs(value - correct) <= 3);
-    return { a, b, correct, choices: fasiaAdventShuffle([correct, ...fasiaAdventShuffle(distractors).slice(0, 2)]) };
+    return {
+      expression: `${a} ${subtraction ? "−" : "+"} ${b}`,
+      correct,
+      choices: fasiaAdventShuffle([correct, ...fasiaAdventShuffle(distractors).slice(0, 2)]),
+    };
   });
 }

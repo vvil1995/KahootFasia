@@ -3,7 +3,7 @@
 const fasiaAdventDays = [
   { day: 1, position: [28, 26, 22, 17], game: "lostGifts",
     reward: { id: "hulk_pare_noel", name: "Hulk Pare Noel", character: "gos", image: "assets/avatars/exclusius/hulk_pare_noel.webp" } },
-  { day: 2, position: [69, 61, 28, 17],
+  { day: 2, position: [69, 61, 28, 17], game: "lostGifts", operation: "subtract",
     reward: { id: "marc_nadal_llums", name: "Marc de llums de Nadal", image: "assets/marcs/marc_nadal_llums.webp" } },
   { day: 3, position: [40, 80, 31, 17],
     reward: { id: "gat_elf", name: "Gat elf", character: "gat", image: "assets/avatars/exclusius/gat_elf.webp" } },
