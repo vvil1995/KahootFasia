@@ -90,9 +90,9 @@
         image.alt = "";
         door.append(image);
       }
-      if (!available || completed) {
+      if (completed) {
         const icon = document.createElement("small");
-        icon.textContent = completed ? "✓" : "🔒";
+        icon.textContent = "✓";
         icon.setAttribute("aria-hidden", "true");
         door.append(icon);
       }
