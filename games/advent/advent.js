@@ -1,0 +1,253 @@
+"use strict";
+
+(() => {
+  const panel = $("#adventPanel");
+  const board = $("#adventBoard");
+  const title = $("#adventTitle");
+  const message = $("#adventMessage");
+  const action = $("#adventAction");
+  const challenge = $("#adventChallenge");
+  const rewardImage = $("#adventReward");
+  const welcome = "Benvingut a Fàsia Advent! Durant aquests 13 dies hauràs de superar reptes nadalencs per aconseguir regals exclusius. Ajuda els animals de Fàsia Verse i gaudeix de la màgia del Nadal!";
+  const activities = { lostGifts: playLostGifts };
+  let profileId;
+  let profile;
+  let viewVersion = 0;
+
+  const ownershipColumn = reward => reward.character ? "owned_skins" : "owned_frames";
+  const owns = day => day.reward && normalizeOwnedSkins(profile?.[ownershipColumn(day.reward)]).includes(day.reward.id);
+
+  function switchView(id) {
+    viewVersion++;
+    for (const element of [$("#adventCover"), $("#adventCalendar"), panel]) {
+      element.classList.toggle("hidden", element.id !== id);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  async function readProfile(id) {
+    const rows = await api(`profiles?id=eq.${id}&select=owned_skins,owned_frames,challenge_state&limit=1`);
+    if (!rows?.[0]) throw new Error("Perfil no trobat");
+    return rows[0];
+  }
+
+  async function updateProfile(column, transform) {
+    const id = profileId;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const row = await readProfile(id);
+      const oldValue = row[column];
+      const nextValue = transform(oldValue);
+      if (nextValue === oldValue) return row;
+      // Compare against the value just read so concurrent Advent writes can retry.
+      const filter = oldValue === null ? "is.null" : `eq.${encodeURIComponent(JSON.stringify(oldValue))}`;
+      const rows = await api(`profiles?id=eq.${id}&${column}=${filter}&select=owned_skins,owned_frames,challenge_state`, {
+        method: "PATCH",
+        body: JSON.stringify({ [column]: nextValue }),
+      });
+      if (rows?.[0]) return rows[0];
+    }
+    throw new Error("El perfil ha canviat mentre es desava");
+  }
+
+  function showPanel(heading, text, label, onAction, reward) {
+    switchView("adventPanel");
+    panel.classList.remove("celebrate");
+    challenge.classList.add("hidden");
+    title.textContent = heading;
+    message.textContent = text;
+    action.textContent = label;
+    action.onclick = onAction;
+    $("#adventPanelBack").classList.toggle("hidden", onAction === openCalendar);
+    action.disabled = false;
+    action.classList.toggle("hidden", !label);
+    rewardImage.classList.toggle("hidden", !reward);
+    if (reward) {
+      rewardImage.src = reward.image;
+      rewardImage.alt = reward.name;
+    }
+    title.focus();
+  }
+
+  function renderCalendar() {
+    const focusedDay = board.contains(document.activeElement) && document.activeElement.dataset.day;
+    board.replaceChildren();
+    for (const day of fasiaAdventDays) {
+      const door = document.createElement("button");
+      const [x, y, width, height] = day.position;
+      Object.assign(door.style, { left: x + "%", top: y + "%", width: width + "%", height: height + "%" });
+      door.type = "button";
+      door.className = "advent-door";
+      door.dataset.day = day.day;
+      const available = fasiaAdventIsOpen(day.day);
+      const completed = available && owns(day);
+      door.dataset.state = completed ? "complete" : available ? "available" : "locked";
+      door.textContent = day.day;
+      const status = completed ? `Completat. ${day.reward.name}` : available ? "Disponible" : "Bloquejat";
+      door.setAttribute("aria-label", `${day.day} de desembre. ${status}`);
+      if (completed) {
+        const image = document.createElement("img");
+        image.src = day.reward.image;
+        image.alt = "";
+        door.append(image);
+      }
+      if (!available || completed) {
+        const icon = document.createElement("small");
+        icon.textContent = completed ? "✓" : "🔒";
+        icon.setAttribute("aria-hidden", "true");
+        door.append(icon);
+      }
+      door.onclick = () => openDay(day);
+      board.append(door);
+      if (focusedDay === String(day.day)) door.focus({ preventScroll: true });
+    }
+  }
+
+  async function openCalendar() {
+    const fromAnotherView = $("#adventCalendar").classList.contains("hidden");
+    switchView("adventCalendar");
+    if (fromAnotherView) $("#adventCoverBack").focus();
+    renderCalendar();
+    const version = viewVersion;
+    try {
+      const row = await readProfile(profileId);
+      if (version !== viewVersion) return;
+      profile = row;
+      renderCalendar();
+    } catch (error) {
+      console.error("Fàsia Advent", error);
+      if (version === viewVersion) {
+        showPanel("Calendari", "Ara mateix no hem pogut carregar el teu progrés.", "Torna-ho a provar", openCalendar);
+      }
+    }
+  }
+
+  async function openDay(day) {
+    const heading = `${day.day} de desembre`;
+    const back = "Torna al calendari";
+    if (!fasiaAdventIsOpen(day.day)) {
+      showPanel(heading, `Pots obrir aquesta finestra a partir del ${day.day} de desembre de 2026.`, back, openCalendar);
+    } else if (owns(day)) {
+      showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, back, openCalendar, day.reward);
+    } else if (!activities[day.game]) {
+      showPanel(heading, "La sorpresa s’està preparant. Torna més endavant!", back, openCalendar);
+    } else if (day.day === 1 && !profile?.challenge_state?.advent2026WelcomeSeen) {
+      showPanel("Fàsia Advent", welcome, "Comencem!", async () => {
+        action.disabled = true;
+        const version = viewVersion;
+        try {
+          const row = await updateProfile("challenge_state", state => state?.advent2026WelcomeSeen
+            ? state : { ...state, advent2026WelcomeSeen: true });
+          if (version !== viewVersion) return;
+          profile = row;
+          currentProfile.challenge_state = row.challenge_state;
+          if (owns(day)) openDay(day);
+          else activities[day.game](day);
+        } catch (error) {
+          console.error("Fàsia Advent", error);
+          if (version === viewVersion) showPanel("Fàsia Advent", "No hem pogut desar el teu progrés.", "Torna-ho a provar", () => openDay(day));
+        }
+      });
+    } else activities[day.game](day);
+  }
+
+  async function finish(day, delivered) {
+    if (delivered < 7) {
+      showPanel("Bona feina!", `Has entregat ${delivered} de 10 regals. Amb una mica més de pràctica, segur que ajudes el Pare Noel a entregar-ne 7!`, "Torna-ho a intentar", () => playLostGifts(day));
+      return;
+    }
+    showPanel("Repte superat!", `Has entregat ${delivered} de 10 regals. Estem desant la recompensa…`);
+    const version = viewVersion;
+    const column = ownershipColumn(day.reward);
+    try {
+      const row = await updateProfile(column, raw => {
+        const ids = normalizeOwnedSkins(raw);
+        return ids.includes(day.reward.id) ? raw : [...new Set([...ids, day.reward.id])];
+      });
+      if (version !== viewVersion) return;
+      profile = row;
+      currentProfile[column] = row[column];
+      showPanel("🎉 Repte superat!", `Has entregat ${delivered} de 10 regals. Ja pots equipar ${day.reward.name} al teu perfil!`, "Torna al calendari", openCalendar, day.reward);
+      panel.classList.add("celebrate");
+    } catch (error) {
+      console.error("Fàsia Advent", error);
+      if (version === viewVersion) showPanel("Repte superat!", "Encara no hem pogut desar la recompensa.", "Torna a desar-la", () => finish(day, delivered));
+    }
+  }
+
+  function playLostGifts(day) {
+    showPanel("Els regals perduts", "Ajuda el Pare Noel a entregar els regals. Tria el regal amb la resposta correcta.");
+    challenge.classList.remove("hidden");
+    const questions = fasiaAdventCreateQuestions();
+    const choices = $("#adventChoices");
+    const feedback = $("#adventFeedback");
+    const next = $("#adventNext");
+    const progress = $("#adventProgress");
+    let index = 0;
+    let delivered = 0;
+
+    function renderQuestion() {
+      const { a, b, correct, choices: answers } = questions[index];
+      const label = () => `Pregunta ${index + 1} de 10 · Regals entregats ${delivered} de 10`;
+      progress.textContent = label();
+      $("#adventSum").textContent = `${a} + ${b}`;
+      feedback.textContent = "";
+      next.classList.add("hidden");
+      choices.replaceChildren();
+      for (const value of answers) {
+        const gift = document.createElement("button");
+        gift.type = "button";
+        gift.className = "advent-gift";
+        const icon = document.createElement("span");
+        icon.textContent = "🎁";
+        icon.setAttribute("aria-hidden", "true");
+        gift.append(icon, String(value));
+        gift.onclick = () => {
+          for (const button of choices.children) button.disabled = true;
+          if (value === correct) {
+            delivered++;
+            gift.classList.add("delivered");
+            feedback.textContent = "Regal entregat! 🎁";
+          } else feedback.textContent = `La resposta correcta és ${correct}.`;
+          progress.textContent = label();
+          next.textContent = index === 9 ? "Veure el resultat" : "Següent suma";
+          next.classList.remove("hidden");
+          next.focus();
+        };
+        choices.append(gift);
+      }
+    }
+
+    next.onclick = () => {
+      index++;
+      if (index === questions.length) finish(day, delivered);
+      else {
+        renderQuestion();
+        $("#adventSum").focus();
+      }
+    };
+    renderQuestion();
+  }
+
+  $("#openAdvent").onclick = () => {
+    if (currentProfile?.role !== "student") return;
+    profileId = encodeURIComponent(currentProfile.id);
+    profile = currentProfile;
+    switchView("adventCover");
+    show("fasiaAdvent");
+    $("#adventPlay").focus();
+  };
+  $("#adventPlay").onclick = openCalendar;
+  $("#adventCoverBack").onclick = () => {
+    switchView("adventCover");
+    $("#adventPlay").focus();
+  };
+  $("#adventPanelBack").onclick = openCalendar;
+  $("#adventExit").onclick = () => {
+    viewVersion++;
+    show("gameSelector");
+    $("#openAdvent").focus();
+  };
+  window.addEventListener("focus", () => {
+    if ($("#fasiaAdvent").classList.contains("active") && !$("#adventCalendar").classList.contains("hidden")) openCalendar();
+  });
+})();

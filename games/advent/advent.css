@@ -1,0 +1,112 @@
+#openAdvent {
+  background: linear-gradient(0deg,#10192ff5,#10192f10 78%), url("../../assets/advent/portada.webp") center 35%/cover;
+  color: #fff;
+}
+#openAdvent h3, #openAdvent p { color: #fff; }
+#fasiaAdvent.screen.active {
+  display: block;
+  padding: 0;
+  background: #10192f;
+  color: #fff;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+#adventCover {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px 16px max(24px, env(safe-area-inset-bottom));
+  background: #10192f url("../../assets/advent/portada.webp") center/cover no-repeat;
+}
+.advent-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+}
+#adventCover .advent-actions { background: #10192fe8; border-radius: 20px; }
+#adventCalendar { padding: 0 8px 12px; }
+#adventCalendar h2 { margin: 0; padding: 10px 0 0; text-align: center; color: #ffe6a0; }
+#adventBoard {
+  position: relative;
+  width: min(100%, 1170px, max(470px, calc((100svh - 110px) * 1.5)));
+  aspect-ratio: 3 / 2;
+  margin: auto;
+  background: url("../../assets/advent/portada.webp") center/100% 100% no-repeat;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px #cfab5d;
+}
+.advent-door {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 2px solid #f4cb69;
+  border-radius: 8px;
+  background: linear-gradient(145deg,#8b1724f5,#420e22f5);
+  color: #fff8dc;
+  box-shadow: 0 2px 6px #10192fcc, inset 0 0 0 1px #ffecad60;
+  font: inherit;
+  font-size: clamp(14px, 2.4vw, 29px);
+  font-weight: 900;
+  cursor: pointer;
+  transition: filter .2s, box-shadow .2s;
+}
+.advent-door:focus-visible, .advent-gift:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.advent-door:hover { filter: brightness(1.2); }
+.advent-door[data-state="locked"] { background: #192039ef; border-color: #bfaa7a; }
+.advent-door[data-state="complete"] { background: #104734f5; }
+.advent-door img { height: 77%; max-width: 46%; object-fit: contain; border-radius: 4px; }
+.advent-door small { font-size: .59em; }
+.advent-door[data-state="complete"] small { color: #a4ffad; }
+#adventPanel {
+  width: min(620px, calc(100% - 24px));
+  margin: 0 auto;
+  text-align: center;
+  padding: clamp(14px, 4vw, 38px);
+  border: 2px solid #f4cb69;
+  border-radius: 24px;
+  background: linear-gradient(145deg,#25204a,#122d38);
+}
+#fasiaAdvent:has(#adventPanel:not(.hidden)) { padding: 16px 0; }
+#adventPanel h2 { color: #ffe6a0; }
+#adventPanel p { line-height: 1.5; }
+#adventReward { width: min(180px, 60%); border-radius: 16px; }
+#adventSum { font-size: clamp(40px, 11vw, 78px); font-weight: 900; margin: 6px 0 16px; }
+#adventChoices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(6px, 2vw, 14px); }
+.advent-gift {
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #f4cb69;
+  border-radius: 16px;
+  padding: 6px;
+  color: white;
+  background: #852338;
+  font: inherit;
+  font-size: clamp(22px, 5vw, 38px);
+  font-weight: 900;
+  cursor: pointer;
+}
+.advent-gift:disabled { opacity: .8; }
+.advent-gift.delivered { background: #176345; opacity: 1; animation: advent-celebrate .48s ease both; }
+#adventPanel.celebrate { animation: advent-celebrate .55s ease both; }
+@keyframes advent-celebrate { 45% { transform: scale(1.025); box-shadow: 0 0 28px #f4cb69be; } }
+#adventFeedback { min-height: 3em; margin-bottom: 0; }
+@media (max-aspect-ratio: 1/1) {
+  #adventCover { background-size: contain; }
+}
+@media (max-width: 600px) {
+  #adventBoard { width: 100%; aspect-ratio: auto; height: max(350px, 65vw); }
+  .advent-door { min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advent-door { transition: none; }
+  .advent-gift.delivered, #adventPanel.celebrate { animation: none; }
+}
