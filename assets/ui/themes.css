@@ -152,25 +152,39 @@
 }
 
 
+#home .fv-login-card {
+  width: min(350px, calc(100% - 24px));
+  padding: 18px 16px 14px;
+}
+#home .fv-login-card h1 { font-size: clamp(16px, 3.8vw, 19px); }
+#home .fv-login-card .fv-sub { font-size: 13px; margin-bottom: 12px; }
+#home #entryCode.fv-name,
+#home #enterBtn.fv-enter { display: block; height: 44px; font-size: 17px; }
+#home #enterBtn.fv-enter { margin-top: 10px; }
+#home .fv-msg:empty { display: none; }
+
 @media (max-width: 900px) {
   #home.fasiaverse-home.active {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 12px;
     min-width: 0;
     min-height: 100svh;
-    padding: clamp(150px, 49vw, 430px) 12px 24px;
+    padding: clamp(150px, 49vw, 430px) 12px 16px;
   }
-  #home .fv-login-card,
-  #home .fv-professor-btn {
+  #home .fv-login-card {
     position: relative;
     inset: auto;
     transform: none;
-    z-index: 1;
   }
-  #home .fv-login-card { width: min(460px, 100%); }
-  #home .fv-professor-btn { order: 1; }
+  #home .fv-professor-btn {
+    top: 10px;
+    left: max(10px, env(safe-area-inset-left));
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
   #profileHome .profile-top-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
   #profileHome .profile-coins-area { grid-column: 1 / -1; }
 }
@@ -182,4 +196,20 @@
   #profileHome .profile-collection-card { grid-template-columns: 46px minmax(0, 1fr) 20px; padding-inline: 12px; gap: 10px; }
   #profileHome .profile-collection-icon { width: 46px; height: 46px; }
   #profileHome .profile-collection-arrow { font-size: 32px; }
+}
+
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #home.fasiaverse-home.active {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100svh;
+    padding: clamp(58px, 28svh, 140px) 12px 12px;
+  }
+  #home .fv-login-card {
+    position: relative;
+    inset: auto;
+    transform: none;
+  }
 }
