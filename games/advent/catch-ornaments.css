@@ -1,0 +1,83 @@
+#adventCatch {
+  width: min(1120px, 100%);
+  margin: auto;
+  padding: 10px clamp(8px, 2vw, 22px) 18px;
+  color: #fff4df;
+}
+.advent-catch-header, .advent-catch-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.advent-catch-header h2 { margin: 0; color: #e7c36a; font-size: clamp(20px, 4vw, 30px); }
+.advent-catch-hud {
+  padding: 8px 10px;
+  margin: 8px 0;
+  background: #102f26;
+  border: 1px solid #e7c36a;
+  border-radius: 12px;
+}
+.advent-catch-progress { display: flex; align-items: center; gap: .5rem; }
+.advent-catch-progress progress { width: clamp(90px, 20vw, 210px); accent-color: #e7c36a; }
+#adventCatch [data-lives] { color: #ff8291; letter-spacing: .24em; font-size: 1.3rem; }
+#adventCatch .lost { opacity: .25; }
+.advent-catch-field {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #e7c36a;
+  border-radius: 14px;
+  background: #102f26;
+}
+.advent-catch-field canvas {
+  display: block;
+  width: 100%;
+  height: clamp(290px, 67vh, 590px);
+  background-position: center bottom;
+  background-size: cover;
+  touch-action: none;
+}
+.advent-catch-field canvas:focus-visible { outline: 2px solid #fff4df; outline-offset: -4px; }
+.advent-catch-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  overflow: auto;
+  background: #081b16a6;
+}
+.advent-catch-overlay[hidden] { display: none; }
+.advent-catch-dialog {
+  width: min(470px, 100%);
+  padding: clamp(12px, 2vw, 25px);
+  background: #102f26;
+  text-align: center;
+  border: 2px solid #e7c36a;
+  border-radius: 16px;
+}
+.advent-catch-dialog h3 { margin: 0; color: #e7c36a; }
+.advent-catch-dialog p { line-height: 1.45; }
+#adventCatch :is([data-pause], .advent-catch-dialog button) { background: #a62235; }
+.advent-catch-feedback {
+  position: absolute;
+  pointer-events: none;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #102f26;
+  color: #ffe599;
+  font-weight: bold;
+}
+.advent-catch-feedback:empty { padding: 0; }
+.advent-catch-feedback[data-kind="trencada"] { color: #ffbb88; }
+.advent-catch-feedback[data-kind="grinch"] { background: #a62235; color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  .advent-catch-dialog.celebrate { animation: advent-celebrate .55s ease both; }
+}
+@media (max-width: 480px) {
+  .advent-catch-header h2 { order: -1; flex-basis: 100%; }
+}
