@@ -213,3 +213,47 @@
     transform: none;
   }
 }
+
+/* Christmas artwork uses the same home screen and login controls. */
+[data-fv-theme="christmas"] #home.fasiaverse-home {
+  background-image: url("portada_nadal_2026.webp") !important;
+}
+[data-fv-theme="christmas"] #home.fasiaverse-home.active {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100svh;
+  padding: min(47vw, calc(100svh - 132px)) 12px 12px;
+}
+[data-fv-theme="christmas"] #home .fv-login-card {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: min(290px, 100%);
+  padding: 14px 10px 10px;
+  border-radius: 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 6px;
+}
+[data-fv-theme="christmas"] #home .fv-login-card :is(h1, .fv-sub, .fv-msg) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+[data-fv-theme="christmas"] #home .fv-login-card h1 { font-size: 15px; }
+[data-fv-theme="christmas"] #home .fv-login-card .fv-sub { font-size: 11px; }
+[data-fv-theme="christmas"] #home :is(#entryCode.fv-name, #enterBtn.fv-enter) {
+  min-width: 0;
+  margin: 0;
+  padding: 0 9px;
+  font-size: 13px;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  [data-fv-theme="christmas"] #home.fasiaverse-home.active { padding-top: 57vw; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-fv-theme="christmas"] #home.fasiaverse-home { background-size: auto calc(100svh - 55px) !important; }
+  [data-fv-theme="christmas"] #home.fasiaverse-home.active {
+    padding-top: max(58px, calc(100svh - 124px));
+  }
+}
