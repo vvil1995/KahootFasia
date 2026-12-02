@@ -3416,17 +3416,27 @@ button.profile-collection-card{cursor:pointer}
 /* Marc equipat sobre l'avatar */
 #profileAvatarFrame{isolation:isolate}
 #profileAvatarVisual{position:relative;z-index:1}
+#profileAvatarFrame.has-equipped-frame{
+  background:none;
+  box-shadow:none;
+  padding:0;
+}
+#profileAvatarFrame.has-equipped-frame::before{display:none}
+#profileAvatarFrame.has-equipped-frame #profileAvatarVisual{
+  position:absolute;
+  inset:var(--frame-opening);
+  width:auto;
+  height:auto;
+  border-radius:var(--frame-opening-radius, 13%);
+}
 #equippedFrameOverlay{
-  position:absolute!important;
-  left:-47.5px!important;
-  top:-42px!important;
-  width:355px!important;
-  height:355px!important;
-  object-fit:contain!important;
-  pointer-events:none!important;
-  z-index:3!important;
-  max-width:none!important;
-  filter:drop-shadow(0 8px 10px rgba(0,0,0,.22))
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+  pointer-events:none;
+  z-index:3;
 }
 #profileAvatarFrame:before{z-index:2}
 
@@ -5991,12 +6001,40 @@ async function openFramesShop(){
  show("framesHome");
 }
 
+// Opening insets (top, right, bottom, left) follow each asset’s transparent centre.
+const PROFILE_FRAME_OPENINGS = {
+  bronze: "8% 12% 22% 12%",
+  selva: "11% 11% 21% 13%",
+  gel: "11% 12% 22% 17%",
+  foc: "10% 12% 22% 17%",
+  neo: "9% 12% 22% 12%",
+  ocea: "11% 14% 21% 18%",
+  espai: "11% 12% 22% 15%",
+  reial: "12% 14% 26% 14%",
+  marc_bubble: "19% 10% 24% 10%",
+  marc_ciencia: "19% 15% 21% 18%",
+  marc_fasia_prisma: "24% 10% 21% 10%",
+  marc_fasia_rush: "16% 12% 16% 12%",
+  marc_hulkdoku: "19% 11% 19% 11%",
+  marc_llegenda_portals: "15% 10% 21% 13%",
+  marc_multifasia: "20% 15% 20% 13%",
+  marc_nadal_llums: "11% 11% 11% 9%",
+  marc_nexus4: "16% 13% 17% 13%",
+  marc_preu_just: "25% 16% 21% 17%",
+  marc_regres_futur: "20% 15% 23% 17%",
+};
+
 function renderProfileHeroVisuals(){
   profileSkinVisual(equippedSkin()||allShopSkins().find(s=>isSkinOwned(s.id)),$('#profileAvatarVisual'));
   renderProfileRecentSkins();
   document.getElementById("equippedFrameOverlay")?.remove();
   const ef=frameById(currentProfile?.equipped_frame||"");
   const frameHost=document.getElementById("profileAvatarFrame");
+  if(frameHost){
+    frameHost.classList.toggle("has-equipped-frame", Boolean(ef));
+    frameHost.style.setProperty("--frame-opening", PROFILE_FRAME_OPENINGS[ef?.id] || "12%");
+    frameHost.style.setProperty("--frame-opening-radius", ef?.id==="marc_regres_futur" ? "50%" : "13%");
+  }
   if(ef&&frameHost){
     const ov=document.createElement("img");
     ov.id="equippedFrameOverlay";
