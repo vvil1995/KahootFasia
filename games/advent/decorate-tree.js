@@ -18,9 +18,7 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
       <h2 tabindex="-1">${title}</h2>
     </header>
     <div class="advent-tree-instruction">
-      <img alt="" hidden>
       <div><p data-instruction aria-live="polite">${introduction}</p><p data-feedback role="status"></p></div>
-      <strong data-count hidden></strong>
       <button class="btn" type="button" data-start disabled>Comencem!</button>
     </div>
     <div class="advent-tree-workspace">
@@ -28,10 +26,9 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
       <canvas tabindex="0" width="1200" height="720" aria-label="Arbre de Nadal. Selecciona un ornament i toca l'arbre. Amb teclat, mou el punt amb les fletxes i col·loca amb Retorn."></canvas>
       <div class="advent-tree-palette" data-palette-right role="group" aria-label="Més ornaments"></div>
     </div>
-    <div class="advent-tree-actions" data-free hidden>
+    <div class="advent-tree-actions" data-edit hidden>
       <button class="btn secondary" type="button" data-remove disabled>Elimina la selecció</button>
-      <button class="btn secondary" type="button" data-lights aria-pressed="false">Encén els llums</button>
-      <button class="btn" type="button" data-finish>Acabar el meu arbre</button>
+      <button class="btn" type="button" data-finish>Comprovar l’arbre</button>
     </div>
     <div class="advent-tree-actions" data-finished hidden>
       <button class="btn" type="button" data-download>Descarrega la imatge</button>
@@ -43,8 +40,6 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   const ctx = canvas.getContext("2d");
   const instruction = find("[data-instruction]");
   const feedback = find("[data-feedback]");
-  const count = find("[data-count]");
-  const icon = find(".advent-tree-instruction img");
   const remove = find("[data-remove]");
   const start = find("[data-start]");
   const controller = new AbortController();
@@ -53,27 +48,29 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   const ornaments = [];
   const palette = [];
   let phase = "intro";
-  let request = 0, progress = 0, frame = 0;
-  let lit = false, artReady = false;
+  let frame = 0;
+  let artReady = false;
   let selectedType = null, selectedPiece = null, drag = null, cursor = null;
   let tree, foliage;
-  let bulbs = [];
   const snow = Array.from({ length: 60 }, () => ({
     x: Math.random() * canvas.width, y: Math.random() * canvas.height,
     size: 1 + Math.random() * 3, speed: 20 + Math.random() * 48,
   }));
 
-  for (const [index, id] of Array.from(names.keys()).entries()) {
+  for (const [index, { id, total }] of requests.entries()) {
     const button = document.createElement("button");
     button.type = "button";
     button.disabled = true;
     button.dataset.ornament = id;
-    button.setAttribute("aria-label", names.get(id));
+    button.setAttribute("aria-label", `${names.get(id)}, quantitat demanada: ${total}`);
     button.setAttribute("aria-pressed", "false");
     const img = document.createElement("img");
     img.src = ornamentSrc(id);
     img.alt = "";
-    button.append(img);
+    const amount = document.createElement("span");
+    amount.className = "advent-tree-quantity";
+    amount.textContent = total;
+    button.append(img, amount);
     find(index < 4 ? "[data-palette-left]" : "[data-palette-right]").append(button);
     palette.push(button);
     button.addEventListener("click", event => {
@@ -109,12 +106,6 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
       const maskCtx = mask.getContext("2d");
       maskCtx.drawImage(images.tree, 0, 0);
       foliage = maskCtx.getImageData(0, 0, mask.width, mask.height);
-      for (let y = tree.y + 98; y < tree.y + tree.height * .89; y += 32) {
-        for (let x = tree.x + 14; x < tree.x + tree.width; x += 42) {
-          const bx = x + Math.random() * 15, by = y + Math.random() * 12;
-          if (onTree({ x: bx, y: by })) bulbs.push({ x: bx, y: by });
-        }
-      }
       artReady = true;
       start.textContent = "Comencem!";
       start.disabled = false;
@@ -148,21 +139,10 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
     if (!artReady) return;
     ctx.drawImage(images.background, 0, 0, canvas.width, canvas.height);
     ctx.drawImage(images.tree, tree.x, tree.y, tree.width, tree.height);
-    if (lit) bulbs.forEach(({ x, y }, index) => {
-      ctx.fillStyle = ["#ffe396", "#fff5c3", "#ffa05c"][index % 3];
-      ctx.shadowColor = "#ffc244";
-      ctx.shadowBlur = 13;
-      ctx.globalAlpha = .82 + .18 * Math.sin(time / 330 + index);
-      ctx.beginPath();
-      ctx.arc(x, y, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 1;
     for (const piece of ornaments) {
       if (piece === drag?.piece && drag.moved) continue;
       drawImage(images[piece.id], piece.x, piece.y, piece.id === "estrella" ? 83 : 53);
-      if (piece === selectedPiece && !exporting && phase === "free") drawRing(piece, 34);
+      if (piece === selectedPiece && !exporting && phase === "editing") drawRing(piece, 34);
     }
     if (drag?.moved) {
       ctx.globalAlpha = .8;
@@ -194,28 +174,12 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   }
 
   function begin() {
-    phase = "guided";
+    phase = "editing";
     start.hidden = true;
     for (const button of palette) button.disabled = false;
-    updateInstruction();
+    instruction.textContent = "Penja els ornaments de la llista. Posa l’estrella a la punta. Quan creguis que hi són tots, comprova l’arbre.";
+    find("[data-edit]").hidden = false;
     canvas.focus({ preventScroll: true });
-  }
-
-  function updateInstruction() {
-    const step = requests[request];
-    if (!step) {
-      phase = "free";
-      icon.hidden = count.hidden = true;
-      instruction.textContent = "Ara fes-lo teu! Afegeix ornaments, mou-los o elimina’ls. Si vols, encén els llums.";
-      find("[data-free]").hidden = false;
-      return;
-    }
-    icon.hidden = count.hidden = false;
-    icon.src = ornamentSrc(step.id);
-    instruction.textContent = step.id === "estrella" ? "Col·loca l’estrella a la part superior de l’arbre."
-      : `Col·loca ${step.total} ${names.get(step.id)}.`;
-    count.textContent = `${progress} / ${step.total} · Pas ${request + 1}/${requests.length}`;
-    count.setAttribute("aria-label", `${progress} de ${step.total}. Pas ${request + 1} de ${requests.length}.`);
   }
 
   function selection(type = null, piece = null) {
@@ -231,10 +195,7 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   }
 
   function selectType(id) {
-    if (phase !== "guided" && phase !== "free") return false;
-    if (phase === "guided" && requests[request].id !== id) {
-      return warn("Per aquest pas, tria l’ornament de la instrucció.");
-    }
+    if (phase !== "editing") return false;
     feedback.textContent = "";
     selection(id);
     draw();
@@ -242,13 +203,11 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   }
 
   function place(id, point, piece) {
-    if (phase === "guided" && requests[request].id !== id) return false;
-    const starStep = phase === "guided" && id === "estrella";
-    if (starStep && Math.abs(point.x - canvas.width / 2) <= 68 && point.y >= 28 && point.y <= tree.y + 105) {
+    if (id === "estrella" && Math.abs(point.x - canvas.width / 2) <= 68 &&
+        point.y >= 28 && point.y <= tree.y + 105) {
       point = { x: canvas.width / 2, y: tree.y + 3 };
-    } else if (starStep || (!onTree(point) && !(id === "estrella" &&
-        Math.abs(point.x - canvas.width / 2) <= 40 && Math.abs(point.y - tree.y) <= 44))) {
-      return warn(starStep ? "Posa l’estrella a la punta de l’arbre." : "Col·loca l’ornament sobre una branca.");
+    } else if (!onTree(point)) {
+      return warn("Col·loca l’ornament sobre una branca.");
     }
     feedback.textContent = "";
     if (piece) Object.assign(piece, point);
@@ -256,13 +215,7 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
       piece = { id, ...point };
       ornaments.push(piece);
     }
-    if (phase === "guided" && ++progress === requests[request].total) {
-      request++;
-      progress = 0;
-      selection();
-      updateInstruction();
-    } else if (phase === "guided") updateInstruction();
-    else selection(null, piece);
+    selection(null, piece);
     return true;
   }
 
@@ -281,9 +234,9 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   }
 
   canvas.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || (phase !== "guided" && phase !== "free")) return;
+    if (event.button !== 0 || phase !== "editing") return;
     const point = coordinates(event);
-    const piece = phase === "free" && ornaments.findLast(item => Math.hypot(point.x - item.x, point.y - item.y) <= (item.id === "estrella" ? 43 : 32));
+    const piece = !selectedType && ornaments.findLast(item => Math.hypot(point.x - item.x, point.y - item.y) <= (item.id === "estrella" ? 43 : 32));
     if (piece) {
       selection(null, piece);
       beginDrag(event, canvas, { id: piece.id, piece });
@@ -339,12 +292,7 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
     if (!selectedPiece) return;
     ornaments.splice(ornaments.indexOf(selectedPiece), 1);
     selection();
-    draw();
-  };
-  find("[data-lights]").onclick = event => {
-    lit = !lit;
-    event.currentTarget.setAttribute("aria-pressed", lit);
-    event.currentTarget.textContent = lit ? "Apaga els llums" : "Encén els llums";
+    feedback.textContent = "";
     draw();
   };
 
@@ -367,13 +315,18 @@ function playAdventTree(stage, onComplete, onExit, onReplay) {
   }
 
   find("[data-finish]").onclick = () => {
+    const totals = new Map();
+    for (const { id } of ornaments) totals.set(id, (totals.get(id) || 0) + 1);
+    const star = ornaments.find(({ id }) => id === "estrella");
+    if (!requests.every(({ id, total }) => totals.get(id) === total) || star?.y !== tree.y + 3) {
+      warn("L’arbre encara no està ben acabat. Comprova’l!");
+      return;
+    }
     phase = "finished";
-    lit = true;
     drag = cursor = null;
     selection();
-    icon.hidden = count.hidden = true;
     instruction.textContent = celebration;
-    find("[data-free]").hidden = true;
+    find("[data-edit]").hidden = true;
     find("[data-finished]").hidden = false;
     for (const button of palette) button.disabled = true;
     const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

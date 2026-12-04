@@ -24,7 +24,6 @@
 }
 .advent-tree-instruction div { flex: 1 1 210px; }
 .advent-tree-instruction p { margin: 0; line-height: 1.4; }
-.advent-tree-instruction img { width: 42px; height: 45px; object-fit: contain; }
 .advent-tree-instruction [data-feedback] { color: #ffe2a0; font-size: .92em; }
 .advent-tree-workspace {
   display: grid;
@@ -49,6 +48,7 @@
 .advent-tree-palette button {
   display: grid;
   place-items: center;
+  position: relative;
   min-height: 54px;
   padding: 5px;
   cursor: grab;
@@ -60,6 +60,19 @@
 }
 .advent-tree-palette button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #ffe49a; background: #a62235; }
 .advent-tree-palette button:disabled { cursor: default; opacity: .63; }
+.advent-tree-quantity {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  min-width: 20px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: #102f26;
+  border: 1px solid #e7c36a;
+  color: #fff4df;
+  font-weight: 900;
+  pointer-events: none;
+}
 .advent-tree-palette img { width: 34px; height: 39px; object-fit: contain; pointer-events: none; }
 #adventTree :focus-visible { outline: 2px solid #fff4df; outline-offset: 2px; }
 .advent-tree-actions { justify-content: center; padding-top: 10px; }
