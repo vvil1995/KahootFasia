@@ -9,9 +9,10 @@
   const challenge = $("#adventChallenge");
   const rewardImage = $("#adventReward");
   const welcome = "Benvingut a Fàsia Advent! Durant aquests 13 dies hauràs de superar reptes nadalencs per aconseguir regals exclusius. Ajuda els animals de Fàsia Verse i gaudeix de la màgia del Nadal!";
-  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments };
+  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree };
   const catchStage = $("#adventCatch");
-  let stopCatchOrnaments;
+  const treeStage = $("#adventTree");
+  let stopActivity;
   let profileId;
   let profile;
   let viewVersion = 0;
@@ -21,11 +22,11 @@
 
   function switchView(id) {
     viewVersion++;
-    if (stopCatchOrnaments) {
-      stopCatchOrnaments();
-      stopCatchOrnaments = null;
+    if (stopActivity) {
+      stopActivity();
+      stopActivity = null;
     }
-    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage]) {
+    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage]) {
       element.classList.toggle("hidden", element.id !== id);
     }
     window.scrollTo(0, 0);
@@ -133,8 +134,8 @@
     if (!fasiaAdventIsOpen(day.day)) {
       showPanel(heading, `Pots obrir aquesta finestra a partir del ${day.day} de desembre de 2026.`, back, openCalendar);
     } else if (owns(day)) {
-      if (day.game === "catchOrnaments") {
-        showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, "Torna a jugar", () => startCatchOrnaments(day), day.reward);
+      if (day.game === "catchOrnaments" || day.game === "decorateTree") {
+        showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, "Torna a jugar", () => activities[day.game](day), day.reward);
       } else {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, back, openCalendar, day.reward);
       }
@@ -171,25 +172,37 @@
 
   function startCatchOrnaments(day) {
     switchView("adventCatch");
-    stopCatchOrnaments = playAdventCatch(catchStage, () => {
-      stopCatchOrnaments = null;
+    stopActivity = playAdventCatch(catchStage, () => {
+      stopActivity = null;
       saveReward(day, "Fantàstic! Ja tenim totes les decoracions preparades. Demà decorarem l'arbre de Nadal de Fàsia Verse!",
         "Estem desant la recompensa…");
     }, openCalendar);
   }
 
+  function startDecorateTree(day) {
+    switchView("adventTree");
+    const version = viewVersion;
+    stopActivity = playAdventTree(treeStage, () => persistReward(day, version), openCalendar,
+      () => startDecorateTree(day));
+  }
+
+  async function persistReward(day, version) {
+    const column = ownershipColumn(day.reward);
+    const row = await updateProfile(column, raw => {
+      const ids = normalizeOwnedSkins(raw);
+      return ids.includes(day.reward.id) ? raw : [...new Set([...ids, day.reward.id])];
+    });
+    if (version !== viewVersion) return;
+    profile = row;
+    currentProfile[column] = row[column];
+  }
+
   async function saveReward(day, success, saving) {
     showPanel("Repte superat!", saving);
     const version = viewVersion;
-    const column = ownershipColumn(day.reward);
     try {
-      const row = await updateProfile(column, raw => {
-        const ids = normalizeOwnedSkins(raw);
-        return ids.includes(day.reward.id) ? raw : [...new Set([...ids, day.reward.id])];
-      });
+      await persistReward(day, version);
       if (version !== viewVersion) return;
-      profile = row;
-      currentProfile[column] = row[column];
       if (day.game === "catchOrnaments") {
         showPanel("🎉 Gat Elf desbloquejat!", success, "Torna a jugar", () => startCatchOrnaments(day), day.reward);
       } else {

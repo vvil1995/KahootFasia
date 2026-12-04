@@ -7,7 +7,7 @@ const fasiaAdventDays = [
     reward: { id: "marc_nadal_llums", name: "Marc de llums de Nadal", image: "assets/marcs/marc_nadal_llums.webp" } },
   { day: 3, position: [40, 80, 31, 17], game: "catchOrnaments",
     reward: { id: "gat_elf", name: "Gat elf", character: "gat", image: "assets/avatars/exclusius/gat_elf.webp" } },
-  { day: 4, position: [73, 80, 24, 17],
+  { day: 4, position: [73, 80, 24, 17], game: "decorateTree",
     reward: { id: "lleo_trencanous", name: "Lleó trencanous", character: "lleo", image: "assets/avatars/exclusius/lleo_trencanous.webp" } },
   { day: 9, position: [3, 24, 23, 19] },
   { day: 10, position: [3, 81, 35, 16] },

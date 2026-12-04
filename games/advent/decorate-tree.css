@@ -1,0 +1,73 @@
+#adventTree {
+  width: min(1110px, 100%);
+  margin: auto;
+  padding: 10px clamp(8px, 2vw, 22px) 20px;
+  color: #fff4df;
+}
+.advent-tree-header, .advent-tree-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.advent-tree-header h2 { margin: 0; color: #ffe3a0; font-size: clamp(20px, 4vw, 30px); }
+.advent-tree-instruction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 10px 0;
+  padding: 9px 12px;
+  background: #102f26;
+  border: 1px solid #e7c36a;
+  border-radius: 12px;
+}
+.advent-tree-instruction div { flex: 1 1 210px; }
+.advent-tree-instruction p { margin: 0; line-height: 1.4; }
+.advent-tree-instruction img { width: 42px; height: 45px; object-fit: contain; }
+.advent-tree-instruction [data-feedback] { color: #ffe2a0; font-size: .92em; }
+.advent-tree-workspace {
+  display: grid;
+  grid-template-columns: 67px minmax(0, 1fr) 67px;
+  align-items: center;
+  gap: 8px;
+}
+.advent-tree-workspace canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid #e7c36a;
+  border-radius: 15px;
+  background: #132d29 center/cover url("../../assets/advent/day-3/fons/fons_nadal.webp");
+  touch-action: none;
+}
+.advent-tree-palette {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+.advent-tree-palette button {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  padding: 5px;
+  cursor: grab;
+  color: #fff4df;
+  background: linear-gradient(145deg, #216344, #102f26);
+  border: 1px solid #e7c36a;
+  border-radius: 13px;
+  touch-action: none;
+}
+.advent-tree-palette button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #ffe49a; background: #a62235; }
+.advent-tree-palette button:disabled { cursor: default; opacity: .63; }
+.advent-tree-palette img { width: 34px; height: 39px; object-fit: contain; pointer-events: none; }
+#adventTree :focus-visible { outline: 2px solid #fff4df; outline-offset: 2px; }
+.advent-tree-actions { justify-content: center; padding-top: 10px; }
+.advent-tree-actions[hidden] { display: none; }
+#adventTree :is([data-start], [data-finish], [data-download]) { background: #a62235; }
+@media (max-width: 650px) {
+  .advent-tree-workspace { grid-template-columns: 1fr; }
+  .advent-tree-palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .advent-tree-palette button { min-height: 46px; }
+  .advent-tree-palette img { height: 32px; }
+}
