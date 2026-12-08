@@ -1,0 +1,124 @@
+#adventLights {
+  width: min(1110px, 100%);
+  margin: auto;
+  padding: 10px clamp(8px, 2vw, 22px) 20px;
+  color: #fff4df;
+}
+#adventLights [data-mute] { margin-left: auto; }
+#adventLights [data-action] { background: #a62235; }
+.advent-light-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0;
+  list-style: none;
+}
+.advent-light-progress li {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #bba06c;
+  background: #182b25;
+}
+.advent-light-progress .current { outline: 2px solid #fff4df; outline-offset: 1px; }
+.advent-light-progress .won { background: #ffe091; color: #102f26; font-weight: bold; }
+.advent-light-scene {
+  position: relative;
+  min-height: 330px;
+  max-height: 545px;
+  aspect-ratio: 1.8;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid #e7c36a;
+  border-radius: 15px;
+  background: linear-gradient(#060b1e69, #0d142f30),
+    #111b35 url("../../assets/advent/day-3/fons/fons_nadal.webp") center / cover no-repeat;
+}
+.advent-light-tree {
+  position: absolute;
+  aspect-ratio: 611 / 920;
+  height: 85%;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.advent-light-fir { width: 100%; height: 100%; object-fit: contain; display: block; }
+.advent-light-ornament {
+  position: absolute;
+  width: clamp(17px, 9.5%, 34px);
+  height: auto;
+  transform: translate(-50%, -40%);
+  pointer-events: none;
+}
+.advent-light-star { width: 16%; filter: brightness(.75); }
+.advent-light-star.lit { filter: brightness(1.3) drop-shadow(0 0 15px #f7c74d); }
+.advent-light-garland i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ad9661;
+  opacity: .65;
+  pointer-events: none;
+}
+.advent-light-garland.lit i {
+  opacity: 1;
+  background: #fff2aa;
+  box-shadow: 0 0 8px 3px #ffbd52b3;
+}
+.advent-light-bulb {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(45px, 7vw, 63px);
+  aspect-ratio: 1;
+  border: 2px solid var(--bulb-color);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 29% 21%, #fffb, transparent 40%), #101c24;
+  color: #fff;
+  font-size: clamp(14px, 2vw, 19px);
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: inset 0 0 14px var(--bulb-color), 0 3px 4px #000b;
+  touch-action: manipulation;
+}
+.advent-light-bulb:disabled { cursor: default; opacity: 1; }
+.advent-light-bulb:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.advent-light-bulb.lit {
+  background: radial-gradient(ellipse at 40% 34%, #fff, var(--bulb-color) 54%, #232634);
+  color: #101520;
+  box-shadow: 0 0 22px 9px var(--bulb-color);
+}
+.advent-light-reward {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  text-align: center;
+  border-radius: 12px;
+  background: #102f26;
+  border: 1px solid #e7c36a;
+}
+.advent-light-reward img { max-width: 90px; max-height: 120px; border-radius: 10px; }
+.advent-light-scene.celebrate .advent-light-snow {
+  position: absolute;
+  inset: -123px 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 23px 42px, #fff 1px, transparent 2px),
+    radial-gradient(circle at 88px 87px, #ffe09a 1.4px, transparent 3px);
+  background-size: 123px 123px;
+  animation: advent-lights-snow 8s linear infinite;
+}
+@keyframes advent-lights-snow { to { transform: translateY(123px); } }
+@media (prefers-reduced-motion: reduce) {
+  .advent-light-scene.celebrate .advent-light-snow { animation: none; }
+}
