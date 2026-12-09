@@ -3974,15 +3974,15 @@ button.profile-collection-card{cursor:pointer}
 
 
 <section id="home" class="screen active fasiaverse-home">
-  <button id="professorBtn" class="fv-professor-btn" type="button">PROFESSOR</button>
-
-  <div class="fv-login-card">
-    <h1>✦ PREPARAT PER JUGAR? ✦</h1>
-    <p class="fv-sub">ESCRIU EL TEU NOM PER ENTRAR</p>
-    <input id="entryCode" class="fv-name" maxlength="20" placeholder="EL TEU NOM" autocomplete="off">
-    <button id="enterBtn" class="fv-enter" type="button">ENTRAR</button>
-    <p id="homeMsg" class="fv-msg"></p>
+  <header class="verse-header"><a class="verse-brand" href="#home" aria-label="Fàsia Verse, inici"><img src="assets/ui/verse-refresh/mark.svg" alt="" width="40" height="40"><span>FÀSIA <b>VERSE</b></span></a><button id="professorBtn" class="fv-professor-btn" type="button">Espai del professor <span aria-hidden="true">↗</span></button></header>
+  <div class="verse-welcome">
+    <div class="verse-intro"><span class="verse-eyebrow"><i></i> EL TEU UNIVERS D’AVENTURES</span><h1>Aprendre és<br>una gran <em>aventura.</em></h1><p>Descobreix nous mons, supera reptes i fes créixer la teva col·lecció de personatges.</p>
+      <div class="fv-login-card"><h2>Comencem?</h2><label class="fv-sub" for="entryCode">Escriu el teu nom per entrar al teu món.</label><div class="verse-entry-row"><input id="entryCode" class="fv-name" maxlength="20" placeholder="El teu nom" autocomplete="off" autocapitalize="words" aria-describedby="homeMsg"><button id="enterBtn" class="fv-enter" type="button">Entrar <span aria-hidden="true">→</span></button></div><p id="homeMsg" class="fv-msg" role="status" aria-live="polite"></p></div>
+    </div>
+    <figure class="verse-art"><img src="assets/ui/portada_v0131.webp" alt="Els personatges de Fàsia Verse t’esperen en un bosc màgic ple de portals i cristalls."><figcaption><img src="assets/ui/verse-refresh/mark.svg" alt="" width="28" height="28"><span><b>El teu pròxim descobriment t’espera</b><small>Jocs, personatges i molta imaginació.</small></span></figcaption></figure>
   </div>
+  <div class="verse-features" aria-label="Què trobaràs a Fàsia Verse"><div><span class="verse-feature-icon" data-verse-icon="portal"></span><span><b>Explora i juga</b><small>Cada joc, un nou món.</small></span></div><div><span class="verse-feature-icon" data-verse-icon="crystal"></span><span><b>Supera’t al teu ritme</b><small>Un repte rere l’altre.</small></span></div><div><span class="verse-feature-icon" data-verse-icon="star"></span><span><b>Fes-lo teu</b><small>Personatges i recompenses.</small></span></div></div>
+  <footer class="verse-footer"><span>FÀSIA VERSE</span><span>Un petit pas. Un gran descobriment.</span></footer>
 </section>
 
 
@@ -4398,10 +4398,10 @@ button.profile-collection-card{cursor:pointer}
 <section id="profileGameCode" class="screen"><div class="inner">
   <div class="hero center"><span class="chip">JUGAR</span><h2 class="big" style="margin-top:12px">POSA EL CODI DE PARTIDA</h2><p class="muted">EL PROFESSOR EL MOSTRARÀ A LA PANTALLA</p></div>
   <div class="card" style="max-width:440px;margin:22px auto 0">
-    <input id="profileGameCodeInput" class="code" maxlength="4" placeholder="CODI">
+    <label class="verse-input-label" for="profileGameCodeInput">Codi de la partida</label><input id="profileGameCodeInput" class="code" maxlength="4" placeholder="CODI">
     <button id="profileJoinGameBtn" class="btn" style="width:100%;margin-top:14px">ENTRAR A LA PARTIDA</button>
     <button id="backToProfile" class="btn secondary" style="width:100%;margin-top:10px">← TORNAR AL PERFIL</button>
-    <p id="profileGameCodeMsg" class="muted center"></p>
+    <p role="status" aria-live="polite" id="profileGameCodeMsg" class="muted center"></p>
   </div>
 </div></section>
 
@@ -10569,3 +10569,6 @@ body:has(#studentQuestionCounter) #studentQuestion .four-choice-grid .image-opti
 <script>console.info("V0.14.56: G2 imatges XXL + P13 etiquetes A/B/C/D");</script>
 
 <script>console.info("Fasia Verse · V0.14.57 · visuals A/B/C/D ordenats");</script>
+
+<link rel="stylesheet" href="assets/ui/verse-refresh/verse.css">
+<script src="assets/ui/verse-refresh/verse.js"></script>
