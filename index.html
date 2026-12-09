@@ -4887,6 +4887,16 @@ const CHALLENGE_CATALOG=[
   {id:"bubble_coins_stars200",area:"bubble",icon:"🌟",name:"GALÀXIA DE BOMBOLLES",condition:"Aconsegueix 200 estrelles.",stat:"bubble.stars",target:200,reward:{"type":"coins","amount":5,"label":"🪙 5 monedes"}},
   {id:"bubble_300",area:"bubble",icon:"🏆",name:"MESTRE BUBBLE",condition:"Aconsegueix 300 estrelles.",stat:"bubble.stars",target:300,reward:{"type":"exclusive_frame","id":"marc_bubble","label":"🏆 Marc Mestre Bubble"}},
   {id:"bubble_perfect5",area:"bubble",icon:"🎯",name:"PUNTERIA PERFECTA",condition:"Supera 5 nivells sense errors.",stat:"bubble.perfect",target:5,reward:{"type":"coins","amount":5,"label":"🪙 5 monedes"}},
+  {"id":"bubble_120","area":"bubble","icon":"🦈","name":"TAURÓ BUBBLE","condition":"Supera 120 nivells.","stat":"bubble.levels","target":120,"reward":{"type":"exclusive","id":"bubble_tauro","label":"Tauró Bubble"}},
+  {"id":"bubble_160","area":"bubble","icon":"🦁","name":"LLEÓ BUBBLE","condition":"Supera 160 nivells.","stat":"bubble.levels","target":160,"reward":{"type":"exclusive","id":"bubble_lleo","label":"Lleó Bubble"}},
+  {"id":"bubble_200","area":"bubble","icon":"🦎","name":"CAMALEÓ BUBBLE","condition":"Supera 200 nivells.","stat":"bubble.levels","target":200,"reward":{"type":"exclusive","id":"bubble_camaleo","label":"Camaleó Bubble"}},
+  {"id":"bubble_exp_levels_140","area":"bubble","icon":"🪙","name":"RUMB ALS NOUS MONS","condition":"Supera 140 nivells.","stat":"bubble.levels","target":140,"reward":{"type":"coins","amount":10,"label":"🪙 10 monedes"}},
+  {"id":"bubble_exp_levels_180","area":"bubble","icon":"🪙","name":"A UN PAS DEL CIM","condition":"Supera 180 nivells.","stat":"bubble.levels","target":180,"reward":{"type":"coins","amount":10,"label":"🪙 10 monedes"}},
+  {"id":"bubble_exp_stars_400","area":"bubble","icon":"⭐","name":"CONSTEL·LACIÓ BUBBLE","condition":"Aconsegueix 400 estrelles.","stat":"bubble.stars","target":400,"reward":{"type":"coins","amount":10,"label":"🪙 10 monedes"}},
+  {"id":"bubble_exp_stars_500","area":"bubble","icon":"⭐","name":"UN UNIVERS D’ESTRELLES","condition":"Aconsegueix 500 estrelles.","stat":"bubble.stars","target":500,"reward":{"type":"coins","amount":10,"label":"🪙 10 monedes"}},
+  {"id":"bubble_exp_stars_600","area":"bubble","icon":"⭐","name":"TOTES LES ESTRELLES","condition":"Aconsegueix 600 estrelles.","stat":"bubble.stars","target":600,"reward":{"type":"coins","amount":15,"label":"🪙 15 monedes"}},
+  {"id":"bubble_exp_perfect_20","area":"bubble","icon":"🎯","name":"PUNTERIA BRILLANT","condition":"Supera 20 nivells sense errors.","stat":"bubble.perfect","target":20,"reward":{"type":"coins","amount":5,"label":"🪙 5 monedes"}},
+  {"id":"bubble_exp_perfect_50","area":"bubble","icon":"🎯","name":"PRECISIÓ LLEGENDÀRIA","condition":"Supera 50 nivells sense errors.","stat":"bubble.perfect","target":50,"reward":{"type":"coins","amount":10,"label":"🪙 10 monedes"}},
   {id:"hd_3",area:"hulkdoku",icon:"🐾",name:"PRIMERS PASSOS",condition:"Supera 3 nivells.",stat:"hulkdoku.levels",target:3,reward:{type:"coins",amount:2,label:"🪙 2 monedes"}},
   {id:"hd_10",area:"hulkdoku",icon:"🐾",name:"APRENENT",condition:"Supera 10 nivells.",stat:"hulkdoku.levels",target:10,reward:{type:"coins",amount:3,label:"🪙 3 monedes"}},
   {id:"hd_perfect3",area:"hulkdoku",icon:"✨",name:"TRES PERFECTES",condition:"Supera 3 nivells sense errors.",stat:"hulkdoku.perfect",target:3,reward:{type:"coins",amount:3,label:"🪙 3 monedes"}},
@@ -4999,7 +5009,10 @@ const CHALLENGE_REWARD_ASSETS={
   pingui_cor_de_gel:"assets/avatars/exclusius/pingui_cor_de_gel.webp",
   pingui_aurora_boreal:"assets/avatars/exclusius/pingui_aurora_boreal.webp",
   marc_mestre_fasia_flip:"assets/marcs/marc_mestre_fasia_flip.png",
-  bubble_foca:"assets/avatars/exclusius/bubble_foca.webp",bubble_axolot:"assets/avatars/exclusius/bubble_axolot.webp",bubble_hulk:"assets/avatars/exclusius/bubble_hulk.webp",marc_bubble:"assets/marcs/marc_bubble.webp",
+  bubble_foca:"assets/avatars/exclusius/bubble_foca.webp",bubble_axolot:"assets/avatars/exclusius/bubble_axolot.webp",bubble_hulk:"assets/avatars/exclusius/bubble_hulk.webp",
+  bubble_camaleo:"assets/avatars/exclusius/bubble_camaleo.webp",
+  bubble_lleo:"assets/avatars/exclusius/bubble_lleo.webp",
+  bubble_tauro:"assets/avatars/exclusius/bubble_tauro.webp",marc_bubble:"assets/marcs/marc_bubble.webp",
   hulkdoku_explorador:"assets/avatars/exclusius/hulkdoku_explorador.webp",
   hulkdoku_mag:"assets/avatars/exclusius/hulkdoku_mag.webp",
   hulkdoku_cavaller:"assets/avatars/exclusius/hulkdoku_cavaller.webp",
@@ -5095,8 +5108,8 @@ function challengeState(){
     };
   }
   const bubble=state.bubble||{};
-  const vals=Object.values(bubble.stars||{}).map(Number).filter(v=>v>=1&&v<=3);
-  state.stats.bubble={levels:vals.length,stars:vals.reduce((a,b)=>a+b,0),perfect:new Set((bubble.perfectLevels||[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=100)).size};
+  const vals=Object.entries(bubble.stars||{}).filter(([id,v])=>/^[1-9]\d*$/.test(id)&&Number(id)<=200&&Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=3).map(([,v])=>Number(v));
+  state.stats.bubble={levels:vals.length,stars:vals.reduce((a,b)=>a+b,0),perfect:new Set((bubble.perfectLevels||[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=200)).size};
   return state;
 }
 async function saveChallengeState(state){
@@ -5726,20 +5739,20 @@ const SHOP_CONFIG={
 {id:"zebra",name:"ZEBRA",emoji:"🦓",free:true,skins:variantData["ZEBRA"].map((x,i)=>({id:`zebra_${i}`,name:x[0],price:i<2?0:20,image:x[1],free:i<2,available:true,event:null})).concat([{id:"nexus4_zebra",name:"ZEBRA NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_zebra.webp"}])},
 {id:"mussol",name:"MUSSOL",emoji:"🦉",free:true,skins:variantData["MUSSOL"].map((x,i)=>({id:`mussol_${i}`,name:x[0],price:i<2?0:20,image:x[1],free:i<2,available:true,event:null})).concat([{id:"nexus4_mussol",name:"MUSSOL NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_mussol.webp"}])},
 {id:"capibara",name:"CAPIBARA",emoji:"🦫",free:true,skins:variantData["CAPIBARA"].map((x,i)=>({id:`capibara_${i}`,name:x[0],price:i<2?0:20,image:x[1],free:i<2,available:true,event:null})).concat([{id:"nexus4_capibara",name:"CAPIBARA NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_capibara.webp"}])},
-{id:"camaleo",name:"CAMALEÓ",emoji:"🦎",exclusive:true,skins:[{id:"nexus4_camaleo",name:"CAMALEÓ NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_camaleo.webp"},{id:"fasia_rush_camaleo",name:"CAMALEÓ FASIA RUSH",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/fasia_rush_camaleo.webp"},{"id":"camaleo_fasia_flip","name":"CAMALEÓ FÀSIA FLIP","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/camaleo_fasia_flip.webp"}]},
+{id:"camaleo",name:"CAMALEÓ",emoji:"🦎",exclusive:true,skins:[{"id":"bubble_camaleo","name":"CAMALEÓ BUBBLE","price":0,"available":true,"event":null,"exclusiveChallenge":true,"cropIndex":null,"image":"assets/avatars/exclusius/bubble_camaleo.webp"},{id:"nexus4_camaleo",name:"CAMALEÓ NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_camaleo.webp"},{id:"fasia_rush_camaleo",name:"CAMALEÓ FASIA RUSH",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/fasia_rush_camaleo.webp"},{"id":"camaleo_fasia_flip","name":"CAMALEÓ FÀSIA FLIP","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/camaleo_fasia_flip.webp"}]},
 {id:"pingui",name:"PINGÜÍ",emoji:"🐧",exclusive:true,skins:[{"id":"pingui_cor_de_gel","name":"PINGÜÍ COR DE GEL","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/pingui_cor_de_gel.webp"},{"id":"pingui_aurora_boreal","name":"PINGÜÍ AURORA BOREAL","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/pingui_aurora_boreal.webp"}]},
 {id:"ratoli",name:"RATOLÍ",emoji:"🐭",skins:[
       {id:"ratoli_dentista",name:"RATOLÍ DENTISTA",price:15,available:true,event:null,image:"assets/avatars/ratoli_dentista.webp"},
       {id:"ratoli_pilot",name:"RATOLÍ PILOT",price:25,available:true,event:null,image:"assets/avatars/ratoli_pilot.webp"},
       {id:"ratoli_hawaii",name:"RATOLÍ HAWAIÀ",price:20,available:true,event:null,image:"assets/avatars/ratoli_hawaia.webp"}
     ]},
-{id:"tauro",name:"TAURÓ",emoji:"🦈",skins:[
+{id:"tauro",name:"TAURÓ",emoji:"🦈",skins:[{"id":"bubble_tauro","name":"TAURÓ BUBBLE","price":0,"available":true,"event":null,"exclusiveChallenge":true,"cropIndex":null,"image":"assets/avatars/exclusius/bubble_tauro.webp"},
       {id:"tauro_rosa",name:"TAURÓ ROSA",price:15,available:true,event:null,image:"assets/avatars/tauro_rosa.webp"},
       {id:"tauro_metge",name:"TAURÓ METGE",price:20,available:true,event:null,image:"assets/avatars/tauro_metge.webp"},
       {id:"tauro_futbolista",name:"TAURÓ FUTBOLISTA",price:25,available:true,event:null,image:"assets/avatars/tauro_futbolista.webp"},
       {id:"tauro_savi_prisma",name:"TAURÓ SAVI DEL PRISMA",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/tauro_prisma.png"}
     ]},
-{id:"lleo",name:"LLEÓ",emoji:"🦁",skins:[
+{id:"lleo",name:"LLEÓ",emoji:"🦁",skins:[{"id":"bubble_lleo","name":"LLEÓ BUBBLE","price":0,"available":true,"event":null,"exclusiveChallenge":true,"cropIndex":null,"image":"assets/avatars/exclusius/bubble_lleo.webp"},
       {id:"lleo_groc",name:"LLEÓ ESTILÓS",price:15,available:true,event:null,image:"assets/avatars/lleo_estilos.webp"},
       {id:"lleo_rapero",name:"LLEÓ RAPER",price:20,available:true,event:null,image:"assets/avatars/lleo_raper.webp"},
       {id:"lleo_rei",name:"REI DE LA SELVA",price:40,available:true,event:null,image:"assets/avatars/rei_de_la_selva.webp"},
