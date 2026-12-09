@@ -11,7 +11,7 @@ const fasiaAdventDays = [
     reward: { id: "lleo_trencanous", name: "Lleó trencanous", character: "lleo", image: "assets/avatars/exclusius/lleo_trencanous.webp" } },
   { day: 9, position: [3, 24, 23, 19], game: "lightTree",
     reward: { id: "golden_arbre_nadal", name: "Golden Arbre de Nadal", character: "golden", image: "assets/avatars/exclusius/golden_arbre_nadal.webp" } },
-  { day: 10, position: [3, 81, 35, 16],
+  { day: 10, position: [3, 81, 35, 16], game: "snowBattle",
     reward: { id: "os_polar_guerrer_gel", name: "Os Polar Guerrer de Gel", character: "os_polar", image: "assets/avatars/exclusius/os_polar_guerrer_gel.webp" } },
   { day: 11, position: [78, 25, 19, 18],
     reward: { id: "capibara_ren", name: "Capibara Ren", character: "capibara", image: "assets/avatars/exclusius/capibara_ren.webp" } },

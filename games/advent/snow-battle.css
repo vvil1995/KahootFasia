@@ -1,0 +1,156 @@
+#adventSnow {
+  width: min(1110px, 100%);
+  margin: auto;
+  padding: 10px clamp(8px, 2vw, 22px) 20px;
+  color: #fff4df;
+}
+#adventSnow [data-mute] { margin-left: auto; }
+#adventSnow :is([data-action], [data-pause]) { background: #a62235; }
+.advent-snow-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 12px;
+  margin: 10px 0;
+  padding: 8px 12px;
+  border: 1px solid #e7c36a;
+  border-radius: 12px;
+  background: #102f26;
+}
+.advent-snow-hud progress { width: clamp(68px, 15vw, 160px); accent-color: #e7c36a; vertical-align: middle; }
+#adventSnow [data-hearts] { color: #ff8291; letter-spacing: .24em; font-size: 1.3rem; }
+#adventSnow .lost { opacity: .24; }
+.advent-snow-field {
+  position: relative;
+  min-height: 390px;
+  max-height: 620px;
+  aspect-ratio: 1.85;
+  overflow: hidden;
+  isolation: isolate;
+  border: 2px solid #e7c36a;
+  border-radius: 15px;
+  background: linear-gradient(#07122936, #16344815),
+    #345a72 url("../../assets/advent/day-3/fons/fons_nadal.webp") center / cover no-repeat;
+}
+.advent-snow-spot { position: absolute; width: clamp(66px, 13vw, 140px); height: 33px; transform: translate(-50%, -35%); }
+.advent-snow-wall {
+  position: absolute;
+  inset: auto 0 0;
+  height: 36px;
+  z-index: 1;
+  border-radius: 45% 43% 16% 16% / 28% 27% 28% 28%;
+  background: radial-gradient(ellipse at 30% 0, white, transparent 65%),
+    radial-gradient(ellipse at 74% 10%, #ecf8ff, transparent 61%),
+    linear-gradient(#f3fcff 12%, #b9dbe9 57%, #769ab1);
+  box-shadow: inset 0 4px 5px #fff, inset 0 -7px 10px #557d9d4f, 0 9px 14px #1437535c;
+  pointer-events: none;
+}
+.advent-snow-target {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 20px;
+  width: clamp(62px, 12vw, 100px);
+  height: clamp(75px, 13vw, 110px);
+  padding: 0;
+  border: 2px solid #eff8ff;
+  border-radius: 18px 18px 7px 7px;
+  overflow: hidden;
+  background: #17364b;
+  color: white;
+  cursor: pointer;
+  transform: translateX(-50%);
+  touch-action: manipulation;
+  animation: advent-snow-peek .2s ease-out both;
+}
+.advent-snow-target img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; }
+.advent-snow-target span {
+  position: absolute;
+  inset: 0 0 auto;
+  color: white;
+  background: #102f26eb;
+  font-size: clamp(10px, 1.6vw, 14px);
+  font-weight: 900;
+  padding: 3px 1px;
+}
+.advent-snow-target[data-kind="attacker"] span { background: #8b1930; }
+.advent-snow-target[data-kind="friend"] span { background: #155776; }
+.advent-snow-target:disabled { cursor: default; }
+.advent-snow-target:focus-visible { outline: 3px solid #ffe4a0; outline-offset: 2px; }
+@keyframes advent-snow-peek {
+  from { transform: translate(-50%, 28px) scale(.9); opacity: .1; }
+  to { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+.advent-snow-player {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 87%;
+  transform: translate(-50%, -50%);
+  width: clamp(51px, 10vw, 73px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 25%;
+  border-radius: 50%;
+  border: 2px solid #eefaff;
+  box-shadow: 0 0 18px #adddff9c;
+  pointer-events: none;
+}
+.advent-snow-fx, .advent-snow-surface { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.advent-snow-ball, .advent-snow-burst { position: absolute; transform: translate(-50%, -50%); }
+.advent-snow-ball {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, white 18%, #dff3ff 57%, #83abc8);
+  box-shadow: 0 2px 6px #25425c92;
+}
+.advent-snow-burst {
+  width: 54px;
+  height: 54px;
+  background:
+    radial-gradient(circle at 14% 34%, white 5%, transparent 7%),
+    radial-gradient(circle at 35% 20%, #edfaff 5%, transparent 7%),
+    radial-gradient(circle at 75% 30%, white 7%, transparent 9%),
+    radial-gradient(circle at 72% 72%, white 5%, transparent 8%),
+    radial-gradient(circle at 44% 88%, #eefbff 5%, transparent 7%),
+    radial-gradient(circle at 51% 47%, #fff 9%, #dbf4ff99 20%, transparent 38%);
+}
+.advent-snow-field.hit .advent-snow-surface { box-shadow: inset 0 0 70px 16px #effaffab; }
+.advent-snow-field.celebrate .advent-snow-surface {
+  background-image:
+    radial-gradient(circle at 19px 25px, #fff 2px, transparent 3px),
+    radial-gradient(ellipse at 62px 68px, #ffe58d 3px, transparent 4px),
+    radial-gradient(ellipse at 88px 99px, #a9effb 2px, transparent 4px);
+  background-size: 110px 110px;
+  inset: -110px 0 0;
+  animation: advent-snow-confetti 7s linear infinite;
+}
+@keyframes advent-snow-confetti { to { transform: translateY(110px); } }
+.advent-snow-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  overflow: auto;
+  background: #081b168c;
+}
+.advent-snow-overlay[hidden] { display: none; }
+.advent-snow-dialog {
+  width: min(485px, 100%);
+  padding: clamp(10px, 2vw, 22px);
+  text-align: center;
+  border: 2px solid #e7c36a;
+  border-radius: 16px;
+  background: #102f26;
+}
+.advent-snow-dialog h3 { margin: 0; color: #ffe398; }
+.advent-snow-dialog p { margin: 7px 0 9px; line-height: 1.4; }
+.advent-snow-dialog [data-prize] { max-width: 90px; max-height: 115px; border-radius: 10px; }
+#adventSnow [data-feedback] { min-height: 2em; margin: 7px 2px 0; color: #ffe3a0; }
+@media (prefers-reduced-motion: reduce) {
+  .advent-snow-target, .advent-snow-field.celebrate .advent-snow-surface { animation: none; }
+}

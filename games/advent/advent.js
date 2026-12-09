@@ -9,10 +9,11 @@
   const challenge = $("#adventChallenge");
   const rewardImage = $("#adventReward");
   const welcome = "Benvingut a Fàsia Advent! Durant aquests 13 dies hauràs de superar reptes nadalencs per aconseguir regals exclusius. Ajuda els animals de Fàsia Verse i gaudeix de la màgia del Nadal!";
-  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree };
+  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle };
   const catchStage = $("#adventCatch");
   const treeStage = $("#adventTree");
   const lightsStage = $("#adventLights");
+  const snowStage = $("#adventSnow");
   let stopActivity;
   let profileId;
   let profile;
@@ -27,7 +28,7 @@
       stopActivity();
       stopActivity = null;
     }
-    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage]) {
+    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage]) {
       element.classList.toggle("hidden", element.id !== id);
     }
     window.scrollTo(0, 0);
@@ -135,7 +136,7 @@
     if (!fasiaAdventIsOpen(day.day)) {
       showPanel(heading, `Pots obrir aquesta finestra a partir del ${day.day} de desembre de 2026.`, back, openCalendar);
     } else if (owns(day)) {
-      if (day.game === "catchOrnaments" || day.game === "decorateTree" || day.game === "lightTree") {
+      if (day.game === "catchOrnaments" || day.game === "decorateTree" || day.game === "lightTree" || day.game === "snowBattle") {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, "Torna a jugar", () => activities[day.game](day), day.reward);
       } else {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, back, openCalendar, day.reward);
@@ -192,6 +193,13 @@
     const version = viewVersion;
     stopActivity = playAdventLights(lightsStage, day.reward, () => persistReward(day, version),
       openCalendar, () => startLightTree(day));
+  }
+
+  function startSnowBattle(day) {
+    switchView("adventSnow");
+    const version = viewVersion;
+    stopActivity = playAdventSnowBattle(snowStage, day.reward, () => persistReward(day, version),
+      openCalendar, () => startSnowBattle(day));
   }
 
   async function persistReward(day, version) {
