@@ -4075,6 +4075,10 @@ button.profile-collection-card{cursor:pointer}
     </button>
   </div>
 
+  <div class="prisma-news-actions" aria-label="Fàsia Flip">
+    <button id="profileFlipPlay" class="btn" type="button">🃏 JUGA A FÀSIA FLIP</button>
+    <button id="profileFlipChallenges" class="btn secondary" type="button">REPTES I AVATARS DE FÀSIA FLIP</button>
+  </div>
   <nav class="profile-bottom-nav" aria-label="Navegació del perfil">
     <button type="button" class="profile-nav-btn purple is-active" data-profile-nav="profile">👤<span>PERFIL</span></button>
     <button type="button" id="profileChallenges" class="profile-nav-btn orange">🎯<span>DESAFIAMENTS</span></button>
@@ -5364,13 +5368,13 @@ function dismissFasiaFlipNews(){
 }
 function maybeShowFvNews(){
   if(!currentProfile?.id)return;
+  if(maybeShowFasiaFlipNews())return;
   if(fasiaAdventIsDecember() && localStorage.getItem(adventNewsKey())!=="1"){
     $("#adventNewsOverlay").classList.remove("hidden");
     $("#adventNewsClose").focus();
     return;
   }
   if(maybeShowTomasBirthdayNews())return;
-  if(maybeShowFasiaFlipNews())return;
   if(localStorage.getItem(fvNewsKey())==="1"){maybeShowHulkdokuNews();return;}
   const ov=$("#fvNewsOverlay");if(ov)ov.classList.remove("hidden");
 }
@@ -5426,9 +5430,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   });
   $("#fasiaFlipNewsChallenges").addEventListener("click",()=>{
     dismissFasiaFlipNews();
-    const tab=$('.challenge-tab[data-challenge-area="fasiaflip"]');
-    tab.click();
-    openChallengesScreen();
+    openFasiaFlipChallenges();
   });
   $("#fasiaFlipNewsOverlay").addEventListener("keydown",event=>{
     if(event.key==="Escape")$("#fasiaFlipNewsLater").click();
@@ -7471,6 +7473,13 @@ function openFasiaFlip(){
   sessionStorage.setItem("fasiaVerseReturnToProfile","1");
   location.href="games/fasia_flip.html?profile="+encodeURIComponent(pid);
 }
+function openFasiaFlipChallenges(){
+  activeChallengeArea="fasiaflip";
+  $$(".challenge-tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.challengeArea==="fasiaflip"));
+  return openChallengesScreen();
+}
+$("#profileFlipPlay").onclick=openFasiaFlip;
+$("#profileFlipChallenges").onclick=openFasiaFlipChallenges;
 $("#openFasiaFlip").onclick=openFasiaFlip;
 $("#playFlipChallenge").onclick=openFasiaFlip;
 $("#openFasiaBubble").onclick=()=>{
