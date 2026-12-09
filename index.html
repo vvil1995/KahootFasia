@@ -4142,6 +4142,22 @@ button.profile-collection-card{cursor:pointer}
 </div>
 
 
+
+<div id="bubbleExpansionNewsOverlay" class="challenge-reward-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bubbleExpansionNewsTitle" aria-describedby="bubbleExpansionNewsText">
+ <div class="challenge-reward-modal" style="max-height:90dvh;overflow-y:auto">
+ <div class="challenge-reward-kicker">NOVETATS FÀSIA BUBBLE!</div>
+ <h2 id="bubbleExpansionNewsTitle">100 nivells nous!</h2>
+ <p id="bubbleExpansionNewsText">Fàsia Bubble ja té <b>200 nivells</b>! Descobreix <b>5 mons nous</b> i completa <b>10 desafiaments nous</b> amb recompenses.</p>
+ <p>Desbloqueja els tres avatars Bubble nous:</p>
+ <div class="prisma-news-avatars">
+ <div class="prisma-news-avatar"><img loading="lazy" src="assets/avatars/exclusius/bubble_tauro.webp" alt="Tauró Bubble"><b>TAURÓ</b><span>120 nivells</span></div>
+<div class="prisma-news-avatar"><img loading="lazy" src="assets/avatars/exclusius/bubble_lleo.webp" alt="Lleó Bubble"><b>LLEÓ</b><span>160 nivells</span></div>
+<div class="prisma-news-avatar"><img loading="lazy" src="assets/avatars/exclusius/bubble_camaleo.webp" alt="Camaleó Bubble"><b>CAMALEÓ</b><span>200 nivells</span></div>
+ </div>
+ <div class="prisma-news-actions"><button id="bubbleExpansionNewsPlay" class="btn" type="button" style="min-height:48px">JUGAR</button><button id="bubbleExpansionNewsChallenges" class="btn" type="button" style="min-height:48px">VEURE REPTES</button><button id="bubbleExpansionNewsLater" class="btn secondary" type="button" style="min-height:48px">CONTINUAR</button></div>
+ </div>
+</div>
+
 <div id="bubbleNewsOverlay" class="challenge-reward-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bubbleNewsTitle">
   <div class="challenge-reward-card"><div class="challenge-reward-icon">🫧</div>
     <h2 id="bubbleNewsTitle">JA POTS JUGAR A FÀSIA BUBBLE!</h2>
@@ -5345,6 +5361,22 @@ const FV_NEWS_POPUP_VERSION='prisma_reptes_2026_v1';
 const FV_HULKDOKU_NEWS_VERSION='hulkdoku_llancament_2026_v1';
 function fvNewsKey(){return `fv_news_seen_${FV_NEWS_POPUP_VERSION}_${currentProfile?.id||"guest"}`}
 function hulkdokuNewsKey(){return `fv_news_seen_${FV_HULKDOKU_NEWS_VERSION}_${currentProfile?.id||"guest"}`}
+
+function bubbleExpansionNewsKey(){return `fv_news_seen_bubble_expansion_200_v1_${currentProfile?.id||"guest"}`}
+function maybeShowBubbleExpansionNews(){
+ if(!currentProfile?.id||localStorage.getItem(bubbleExpansionNewsKey())==="1"||challengeState().bubbleExpansion200NewsSeen)return false;
+ const ov=$("#bubbleExpansionNewsOverlay");if(!ov)return false;
+ if(["adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","challengeRewardOverlay"].some(id=>{const el=document.getElementById(id);return el&&!el.classList.contains("hidden")}))return false;
+ ov.classList.remove("hidden");$("#bubbleExpansionNewsPlay")?.focus();return true;
+}
+function dismissBubbleExpansionNews(){
+ if(currentProfile?.id){
+  localStorage.setItem(bubbleExpansionNewsKey(),"1");
+  const state=challengeState();state.bubbleExpansion200NewsSeen=true;
+  saveChallengeState(state).catch(e=>console.warn("No s’ha pogut desar l’avís Bubble",e));
+ }
+ $("#bubbleExpansionNewsOverlay")?.classList.add("hidden");
+}
 function bubbleNewsKey(){return `fv_news_seen_bubble_2026_v1_${currentProfile?.id||"guest"}`}
 function maybeShowBubbleNews(){
  if(!currentProfile?.id||localStorage.getItem(bubbleNewsKey())==="1"||challengeState().bubbleNewsSeen)return false;
@@ -5381,6 +5413,7 @@ function dismissFasiaFlipNews(){
 }
 function maybeShowFvNews(){
   if(!currentProfile?.id)return;
+  if(maybeShowBubbleExpansionNews())return;
   if(maybeShowFasiaFlipNews())return;
   if(fasiaAdventIsDecember() && localStorage.getItem(adventNewsKey())!=="1"){
     $("#adventNewsOverlay").classList.remove("hidden");
@@ -5407,7 +5440,7 @@ async function enterProfileWithChallengeRewards(){
   setTimeout(()=>{maybeShowFvNews();if($("#fvNewsOverlay")?.classList.contains("hidden")&&$("#hulkdokuNewsOverlay")?.classList.contains("hidden")&&$("#bubbleNewsOverlay")?.classList.contains("hidden"))showNextChallengeReward()},120);
 }
 async function showNextChallengeReward(){
-  if (["adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay"]
+  if (["adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay"]
     .some(id => !document.getElementById(id)?.classList.contains("hidden"))) return;
   if(!currentProfile?.id)return;const state=challengeState();if(!state.pending?.length)return;const item=state.pending[0],ov=$("#challengeRewardOverlay");if(!ov)return;
   $("#challengeRewardIcon").textContent=item.icon||"🎉";$("#challengeRewardKicker").textContent=item.kind==="puzzle"?"🧩 PUZLE COMPLETAT!":"🎯 DESAFIAMENT COMPLETAT!";$("#challengeRewardTitle").textContent=item.title||"RECOMPENSA!";$("#challengeRewardText").textContent=item.text||"";const ri=$("#challengeRewardImage");if(ri){const route=item.image||challengeRewardAsset(item.rewardId);if(route){ri.src=route;ri.classList.remove("hidden")}else{ri.removeAttribute("src");ri.classList.add("hidden")}}const sp=$("#challengeRewardSpecial");if(item.special){sp.textContent=item.special;sp.classList.remove("hidden")}else{sp.classList.add("hidden");sp.textContent=""}ov.classList.remove("hidden");
@@ -5452,6 +5485,25 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus()}
     else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus()}
   });
+
+ $("#bubbleExpansionNewsLater")?.addEventListener("click",()=>{
+  dismissBubbleExpansionNews();$("#profileChallenges")?.focus();maybeShowFvNews();showNextChallengeReward();
+ });
+ $("#bubbleExpansionNewsPlay")?.addEventListener("click",()=>{
+  dismissBubbleExpansionNews();$("#openFasiaBubble")?.click();
+ });
+ $("#bubbleExpansionNewsChallenges")?.addEventListener("click",async()=>{
+  dismissBubbleExpansionNews();activeChallengeArea="bubble";
+  $(".challenge-tab").forEach(x=>x.classList.toggle("active",x.dataset.challengeArea==="bubble"));
+  await openChallengesScreen();
+ });
+ $("#bubbleExpansionNewsOverlay")?.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){$("#bubbleExpansionNewsLater")?.click();return}
+  if(event.key!=="Tab")return;
+  const first=$("#bubbleExpansionNewsPlay"),last=$("#bubbleExpansionNewsLater");
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+ });
   $("#bubbleNewsLater")?.addEventListener("click",dismissBubbleNews);
   $("#bubbleNewsChallenges")?.addEventListener("click",async()=>{
     await dismissBubbleNews();activeChallengeArea="bubble";
