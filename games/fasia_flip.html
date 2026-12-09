@@ -1,0 +1,200 @@
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fasia Flip · v2.9 · Pingüí equilibrat</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f1ff;background:#070d2a}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#293477 0%,#101739 52%,#060a1b 100%)}button,select,input{font:inherit}button{cursor:pointer}.hide{display:none!important}header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px clamp(12px,3vw,32px);background:#080f2bcd;border-bottom:1px solid #aa87ff55;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}header h1{margin:0;color:#ffe199;font-size:clamp(1.2rem,3.7vw,2rem);letter-spacing:1px}header small{display:block;color:#b8c3ff;font-size:.7rem}.nav{background:#293366;color:white;border:1px solid #7d8bdb;border-radius:12px;padding:10px 13px;font-weight:750}main{max-width:1380px;margin:auto;padding:18px 16px 70px}.screen{animation:appear .18s ease}@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}h2{text-align:center;color:#ffe09b;font-size:clamp(1.5rem,4vw,2.4rem);margin:14px 0 8px}p.subtitle{text-align:center;color:#ced2ff;margin:0 auto 22px;max-width:750px}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:850px;margin:24px auto}.choice{padding:24px;border-radius:22px;background:linear-gradient(135deg,#393a89,#141d48);border:2px solid #7669b9;color:white;text-align:left;box-shadow:0 15px 32px #0004}.choice strong{font-size:1.35rem;display:block;color:#ffdc93}.choice span{font-size:.9rem;color:#d0d6ff}.choice:hover,.portal:hover,.rival:hover{transform:translateY(-4px);filter:brightness(1.1)}.worlds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:stretch}.portal{border:0;background:transparent;position:relative;color:white;padding:0;min-width:0;transition:.16s;filter:drop-shadow(0 9px 8px #0008)}.portal img{display:block;width:100%;height:auto}.portal.locked img{filter:grayscale(1) brightness(.4)}.portal .padlock{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:clamp(25px,5vw,50px);filter:drop-shadow(0 2px 5px #000)}.portal .progress{position:absolute;bottom:4%;left:12%;width:76%;background:#111936e6;border:1px solid #d9ac6a;border-radius:15px;font-size:clamp(9px,1vw,13px);padding:5px 1px}.rivals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;max-width:830px;margin:22px auto}.rival{color:white;background:#14234c;border:2px solid #726cc4;border-radius:18px;padding:10px;transition:.16s}.rival img{width:100%;height:125px;object-fit:contain;border-radius:12px}.rival strong{display:block;color:#ffe2a6;font-size:1.15rem}.rival small{display:block;color:#b7c8ff}.rival .done{color:#6ef3ba}.rival .req{color:#ffca82}.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px}.pill{background:#172451;border:1px solid #5e69bc;border-radius:16px;padding:10px 15px}.primary{padding:12px 24px;border:0;border-radius:13px;background:linear-gradient(#ffe5a2,#d59d3d);color:#22172a;font-weight:850;box-shadow:0 3px 0 #88591f}.secondary{padding:11px 18px;border:1px solid #aaa3e9;border-radius:12px;background:#2c347c;color:white;font-weight:750}select,input{padding:9px;border-radius:11px;border:1px solid #7c87c5;background:#16224f;color:white;max-width:100%}.settings{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px auto}.hero{display:block;margin:10px auto 22px;max-width:min(720px,95vw);max-height:240px;object-fit:contain}.board{--cols:4;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(3px,.55vw,9px);margin:14px auto;max-width:min(1100px,98vw)}.tile{position:relative;aspect-ratio:3/4;min-width:0;border:1px solid #8b7dde;border-radius:8px;background:linear-gradient(145deg,#6253ad,#151e54 75%);padding:0;overflow:hidden;box-shadow:0 3px 9px #0008;transition:transform .16s,border-color .16s}.tile .front{display:none;width:100%;height:100%;object-fit:cover}.tile .back{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:clamp(15px,3vw,38px);color:#ffe5a7;text-shadow:0 0 12px #65f1ff;background:radial-gradient(#5054bb,#241d63 57%,#101337)}.tile.up .front,.tile.matched .front{display:block}.tile.up .back,.tile.matched .back{display:none}.tile.matched{border:2px solid #56e5af;opacity:.78}.board.large{max-width:min(1200px,99vw)}.board.large .tile{border-radius:3px}.scorebar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:13px auto}.scorebar .pill{font-size:.9rem;padding:7px 11px}.status{font-size:1.1rem;font-weight:750;color:#ffdf91;text-align:center;min-height:32px}.panel{max-width:850px;margin:12px auto;background:#121c45d9;border:1px solid #5865b2;border-radius:20px;padding:18px}.result{max-width:600px;margin:35px auto;text-align:center;background:#17234dbb;border:2px solid #cfab62;border-radius:24px;padding:24px}footer{text-align:center;color:#abb4eb;font-size:.78rem;padding-bottom:22px}.preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;max-width:850px;margin:15px auto}.preview img{width:100%;max-height:190px;object-fit:contain}.tiny{font-size:.83rem;color:#b5c0ef}.clockIcon{height:45px;vertical-align:middle}.champ{color:#ffe3a6}.localPlayers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px;margin:10px auto}.localPlayers label{display:flex;flex-direction:column;gap:4px}.tag{display:inline-flex;margin:5px;border:1px solid #b7a4eb;border-radius:20px;padding:6px 13px;background:#27366b}.tag.active{border-color:#ffdc7f;color:#ffe1a3;background:#514274}@media(max-width:850px){.worlds{grid-template-columns:repeat(3,minmax(0,1fr))}.portal .progress{bottom:3%}}@media(max-width:510px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.choices{grid-template-columns:1fr}.rivals{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.rival img{height:94px}.board{gap:3px}.pill{padding:8px}.localPlayers{grid-template-columns:1fr 1fr}}
+
+/* Portada aprovada Fasia Flip · v2.1 */
+#coverScreen{max-width:1250px;margin:0 auto;padding:clamp(8px,2vw,22px)}
+.cover-art{position:relative;width:100%;aspect-ratio:1672/941;border-radius:22px;overflow:hidden;box-shadow:0 22px 65px #0009;border:2px solid #d9a3ff66;background:#122051;}
+.cover-art img{display:block;width:100%;height:100%;object-fit:cover}
+.cover-art::after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#070b24a8);pointer-events:none}
+.cover-play{position:absolute;z-index:2;left:50%;bottom:5%;transform:translateX(-50%);font-weight:1000;font-size:clamp(18px,3vw,31px);letter-spacing:2px;padding:clamp(12px,2vw,20px) clamp(40px,7vw,85px);border-radius:45px;background:linear-gradient(135deg,#ffdc6c,#f7a529);color:#202044;border:3px solid #fff3aa;box-shadow:0 0 30px #ffdc6caa,0 7px 0 #a26218;cursor:pointer}
+.cover-play:active{transform:translateX(-50%) translateY(4px);box-shadow:0 0 20px #ffdc6c99}
+.cover-hint{text-align:center;font-size:.9rem;color:#d6ddff;padding:13px}
+@media(max-width:650px){.cover-art{aspect-ratio:4/5}.cover-art img{object-fit:cover;object-position:50% center}.cover-play{bottom:7%}}
+
+/* v2.2 — portada neta de joc: imatge, JUGAR i retorn discret */
+body.on-cover{height:100dvh;min-height:100dvh;overflow:hidden;background:#070c22}
+body.on-cover header,body.on-cover footer{display:none!important}
+body.on-cover main{padding:0;margin:0;max-width:none;width:100vw;height:100dvh}
+body.on-cover #coverScreen{display:flex;align-items:center;justify-content:center;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;background:#060b1d}
+body.on-cover .cover-art{width:100%;height:100%;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none;background:#070b21;overflow:hidden}
+body.on-cover .cover-art img{width:100%;height:100%;object-fit:contain;object-position:center}
+body.on-cover .cover-art::after{inset:auto 0 0;height:24%;background:linear-gradient(transparent,rgba(3,6,22,.60))}
+body.on-cover .cover-play{bottom:clamp(25px,6vh,80px);padding:clamp(11px,1.7vw,18px) clamp(42px,6vw,75px);font-size:clamp(20px,3vw,30px);white-space:nowrap}
+.cover-return{display:none}
+body.on-cover .cover-return{display:grid;place-items:center;position:absolute;z-index:10;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:43px;height:43px;border:1px solid rgba(252,226,157,.72);border-radius:10px;background:rgba(9,16,43,.78);color:#fff1ca;font-size:25px;font-weight:800;box-shadow:0 3px 14px #0007;backdrop-filter:blur(6px)}
+body.on-cover .cover-return:hover{background:#283a74}
+@media(max-width:650px){body.on-cover .cover-art{aspect-ratio:auto}body.on-cover .cover-art img{object-fit:contain;object-position:center}body.on-cover .cover-play{bottom:max(9vh,30px);font-size:22px;padding:12px 43px}}
+
+.themed-screen{position:relative;overflow:hidden;border:1px solid #6d79cf55;border-radius:26px;padding:18px 14px 24px;margin:10px auto 0;box-shadow:0 18px 34px #0005;background:#0b1435;background-size:cover;background-position:center;background-repeat:no-repeat;isolation:isolate}
+.themed-screen::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,27,.28),rgba(6,10,27,.55) 18%,rgba(6,10,27,.82) 56%,rgba(6,10,27,.9) 100%);z-index:0}
+.themed-screen>*{position:relative;z-index:1}
+#rivalsScreen .subtitle,#boardScreen .status,#boardScreen .scorebar{filter:drop-shadow(0 2px 6px #000a)}
+#boardScreen .board{padding:10px;border-radius:18px;background:linear-gradient(180deg,#09122cbc,#08112fd4);border:1px solid #97a6ff33;box-shadow:0 10px 24px #0005;backdrop-filter:blur(2px)}
+#boardScreen .row{margin-top:12px}
+.world-tag{display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#101937d4;border:1px solid #d8a861;color:#ffe1a0;font-weight:800;box-shadow:0 6px 16px #0005;margin:0 auto 10px}
+.world-tag small{color:#d6dcff;font-weight:700}
+.sectionTop{text-align:center;margin-bottom:8px}
+@media (max-width:820px){.themed-screen{padding:14px 10px 20px;border-radius:20px}#boardScreen .board{padding:6px;border-radius:14px}}
+.unlock-message{padding:12px;border-radius:12px;background:#233c5edb;border:1px solid #e8c979;color:#ffe4a2;font-weight:800}
+
+/* v2.6: tauler compacte i adaptatiu, respectant la proporció 3:4 de les cartes */
+body.board-active header,body.board-active footer{display:none!important}
+body.board-active main{max-width:100%;padding:6px 10px 10px}
+body.board-active #boardScreen{margin:0 auto;padding:7px 12px 12px;min-height:calc(100dvh - 16px)}
+body.board-active #boardScreen .sectionTop{margin:0}
+body.board-active #boardScreen .world-tag{margin:0 auto 4px;padding:4px 12px;font-size:.85rem}
+body.board-active #boardScreen .scorebar{margin:5px auto;gap:5px}
+body.board-active #boardScreen .scorebar .pill{padding:5px 9px;font-size:.82rem}
+body.board-active #boardScreen .status{min-height:24px;font-size:.94rem}
+body.board-active #boardScreen .board{width:max-content;max-width:100%;margin:7px auto 9px;gap:var(--board-gap,6px);padding:8px;grid-template-columns:repeat(var(--cols),var(--card-width,110px));background:linear-gradient(180deg,#09122cb8,#08112fc8)}
+body.board-active #boardScreen .tile{width:var(--card-width,110px);height:calc(var(--card-width,110px)*4/3);aspect-ratio:3/4;border-radius:7px}
+body.board-active #boardScreen .row{margin-top:4px}
+body.board-active #boardScreen .row button{padding:8px 14px;font-size:.86rem}
+@media(max-width:600px){body.board-active main{padding:3px}body.board-active #boardScreen{padding:6px 4px}body.board-active #boardScreen .board{padding:4px}body.board-active #boardScreen .tile{border-radius:4px}}
+
+/* v2.7: capçalera no fixa i logo real, sense text de versió */
+header{position:relative;top:auto;min-height:66px;padding:8px 18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+header #back{justify-self:start}
+header #home{justify-self:end}
+.header-logo{display:block;width:auto;max-width:min(220px,38vw);height:48px;object-fit:contain;filter:drop-shadow(0 2px 5px #0008)}
+/* Portals: el comptador va sota la il·lustració, mai sobre el nom del portal */
+.worlds{align-items:start;gap:clamp(8px,1.2vw,18px);max-width:1450px;margin:12px auto 0}
+.portal{display:flex;flex-direction:column;gap:8px;align-items:stretch;justify-content:flex-start;overflow:visible}
+.portal-art{display:block;position:relative;width:100%}
+.portal-art img{display:block;width:100%;height:auto;object-fit:contain}
+.portal .progress{position:static;display:block;transform:none;width:92%;margin:0 auto;line-height:1.3;min-height:27px;font-size:clamp(11px,1vw,15px);padding:5px 6px;background:#121d44;border:1px solid #cba15f;border-radius:12px;white-space:nowrap}
+.portal .padlock{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);font-size:clamp(25px,4vw,48px);z-index:1}
+.rivals{align-items:start;gap:clamp(10px,1.5vw,20px)}
+.rival{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:215px;overflow:hidden}
+.rival img{height:140px;max-width:100%;object-fit:contain;flex-shrink:0}
+.rival strong,.rival small{position:static;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+@media(max-width:820px){.worlds{grid-template-columns:repeat(3,minmax(0,1fr))}.rivals{grid-template-columns:repeat(2,minmax(0,1fr))}.rival{min-height:190px}.rival img{height:115px}}
+@media(max-width:480px){.worlds{grid-template-columns:repeat(2,minmax(0,1fr))}.header-logo{height:38px}header{padding:7px 8px}.nav{padding:8px 10px;font-size:.85rem}}
+</style></head><body class="on-cover"><header><button class="nav" id="back" aria-label="Tornar">← ENRERE</button><img id="headerLogo" class="header-logo" alt="Fasia Flip"><button class="nav" id="home">⌂ INICI</button></header><main>
+<section class="screen" id="coverScreen"><div class="cover-art"><button class="cover-return" id="coverReturn" type="button" aria-label="Tornar a Fasia Verse" title="Tornar a Fasia Verse">&#8592;</button><img src="../assets/fasiaflip/imatge_001.webp" alt="Fasia Flip: pingüí explorador al centre, Hulk caçafantasmes i altres personatges del Fasia Verse"><button class="cover-play" id="coverPlay" type="button">▶ JUGAR</button></div></section><section class="screen hide" id="homeScreen"><h2>Benvinguts a Fasia Flip!</h2><p class="subtitle">Dos tipus de memory, cinc portals màgics i sis rivals. Recorda les cartes i supera el Gran Mestre Pingüí.</p><img id="logo" class="hero" alt="Fasia Flip"><div class="choices"><button class="choice" data-start="solo"><strong>🧠 Un jugador</strong><span>Cinc portals, sis rivals i dues maneres de fer parelles</span></button><button class="choice" data-start="local"><strong>👥 Multijugador local</strong><span>De 2 a 5 jugadors al mateix dispositiu</span></button><button class="choice" data-start="time"><strong>⏳ Contrarellotge</strong><span>Fes tantes parelles com puguis i supera els rècords</span></button><button class="choice" data-start="online"><strong>🌐 Multijugador online</strong><span>Sales amb codi · pendent de connectar a Supabase</span></button></div></section>
+<section class="screen hide" id="modeScreen"><h2 id="modeHeading">Tria el teu memory</h2><div class="choices"><button class="choice" data-mode="skin"><strong>✨ Troba la mateixa skin</strong><span>Dues imatges exactament iguals</span></button><button class="choice" data-mode="animal"><strong>🐾 Troba l'animal</strong><span>Dues skins diferents del mateix animal</span></button></div></section>
+<section class="screen hide" id="portalsScreen"><h2>Els cinc portals</h2><p class="subtitle">Derrota el Capibara i el Ratolí per obrir el portal següent. Els altres rivals són desafiaments opcionals.</p><div class="worlds" id="portals"></div></section>
+<section class="screen hide themed-screen" id="rivalsScreen"><div class="sectionTop"><div class="world-tag" id="worldTagRivals"></div></div><h2 id="rivalsTitle">Tria un rival</h2><p class="subtitle">Cada rival té més memòria i més parelles que l'anterior.</p><div class="rivals" id="rivals"></div></section>
+<section class="screen hide" id="setupScreen"><h2 id="setupTitle">Preparar partida</h2><div class="panel" id="setupContent"></div><div class="row"><button id="play" class="primary">▶ COMENÇAR</button></div></section>
+<section class="screen hide themed-screen" id="boardScreen"><div class="sectionTop"><div class="world-tag" id="worldTagBoard"></div></div><div class="scorebar" id="scorebar"></div><div class="status" id="status">Tria dues cartes</div><div class="board" id="board"></div><div class="row"><button class="secondary" id="quit">← Sortir de la partida</button><button class="secondary" id="restart">↻ Reiniciar</button></div></section>
+<section class="screen hide" id="resultScreen"><div class="result"><h2 id="resultTitle">Partida acabada!</h2><p id="resultBody"></p><div class="row"><button id="resultAgain" class="primary">Tornar a jugar</button><button id="resultMenu" class="secondary">Tornar al menú</button></div></div></section>
+<section class="screen hide" id="onlineScreen"><h2>Multijugador online</h2><p class="subtitle">La interfície ja està prevista, però les sales compartides necessiten la connexió i les taules de Supabase. Aquesta versió Base64 funciona sense internet per als altres modes.</p><div class="row"><button class="primary" id="onlineBack">Tornar</button></div></section>
+<footer>Prototip autònom de Fasia Flip. Els resultats es desen només en aquest navegador; les monedes i els avatars encara no estan connectats amb Fasia Verse.</footer>
+</main><script>const CARDS=[{"animal":"gos","label":"Gos","skin":1,"src":"../assets/fasiaflip/imatge_002.webp","batch":1},{"animal":"gos","label":"Gos","skin":2,"src":"../assets/fasiaflip/imatge_003.webp","batch":1},{"animal":"gat","label":"Gat","skin":1,"src":"../assets/fasiaflip/imatge_004.webp","batch":1},{"animal":"gat","label":"Gat","skin":2,"src":"../assets/fasiaflip/imatge_005.webp","batch":1},{"animal":"gorilla","label":"Goril·la","skin":1,"src":"../assets/fasiaflip/imatge_006.webp","batch":1},{"animal":"gorilla","label":"Goril·la","skin":2,"src":"../assets/fasiaflip/imatge_007.webp","batch":1},{"animal":"zebra","label":"Zebra","skin":1,"src":"../assets/fasiaflip/imatge_008.webp","batch":2},{"animal":"zebra","label":"Zebra","skin":2,"src":"../assets/fasiaflip/imatge_009.webp","batch":2},{"animal":"mussol","label":"Mussol","skin":1,"src":"../assets/fasiaflip/imatge_010.webp","batch":2},{"animal":"mussol","label":"Mussol","skin":2,"src":"../assets/fasiaflip/imatge_011.webp","batch":2},{"animal":"capibara","label":"Capibara","skin":1,"src":"../assets/fasiaflip/imatge_012.webp","batch":2},{"animal":"capibara","label":"Capibara","skin":2,"src":"../assets/fasiaflip/imatge_013.webp","batch":2},{"animal":"camaleo","label":"Camaleó","skin":1,"src":"../assets/fasiaflip/imatge_014.webp","batch":3},{"animal":"camaleo","label":"Camaleó","skin":2,"src":"../assets/fasiaflip/imatge_015.webp","batch":3},{"animal":"ratoli","label":"Ratolí","skin":1,"src":"../assets/fasiaflip/imatge_016.webp","batch":3},{"animal":"ratoli","label":"Ratolí","skin":2,"src":"../assets/fasiaflip/imatge_017.webp","batch":3},{"animal":"tauro","label":"Tauró","skin":1,"src":"../assets/fasiaflip/imatge_018.webp","batch":3},{"animal":"tauro","label":"Tauró","skin":2,"src":"../assets/fasiaflip/imatge_019.webp","batch":3},{"animal":"lleo","label":"Lleó","skin":1,"src":"../assets/fasiaflip/imatge_020.webp","batch":4},{"animal":"lleo","label":"Lleó","skin":2,"src":"../assets/fasiaflip/imatge_021.webp","batch":4},{"animal":"tuca","label":"Tucà","skin":1,"src":"../assets/fasiaflip/imatge_022.webp","batch":4},{"animal":"tuca","label":"Tucà","skin":2,"src":"../assets/fasiaflip/imatge_023.webp","batch":4},{"animal":"cavall","label":"Cavall","skin":1,"src":"../assets/fasiaflip/imatge_024.webp","batch":4},{"animal":"cavall","label":"Cavall","skin":2,"src":"../assets/fasiaflip/imatge_025.webp","batch":4},{"animal":"cocodril","label":"Cocodril","skin":1,"src":"../assets/fasiaflip/imatge_026.webp","batch":5},{"animal":"cocodril","label":"Cocodril","skin":2,"src":"../assets/fasiaflip/imatge_027.webp","batch":5},{"animal":"golden","label":"Golden retriever","skin":1,"src":"../assets/fasiaflip/imatge_028.webp","batch":5},{"animal":"bulldog","label":"Bulldog francès","skin":1,"src":"../assets/fasiaflip/imatge_029.webp","batch":5},{"animal":"bulldog","label":"Bulldog francès","skin":2,"src":"../assets/fasiaflip/imatge_030.webp","batch":5},{"animal":"golden","label":"Golden retriever","skin":2,"src":"../assets/fasiaflip/imatge_031.webp","batch":5},{"animal":"iguana","label":"Iguana","skin":1,"src":"../assets/fasiaflip/imatge_032.webp","batch":6},{"animal":"iguana","label":"Iguana","skin":2,"src":"../assets/fasiaflip/imatge_033.webp","batch":6},{"animal":"axolot","label":"Axolot","skin":1,"src":"../assets/fasiaflip/imatge_034.webp","batch":6},{"animal":"axolot","label":"Axolot","skin":2,"src":"../assets/fasiaflip/imatge_035.webp","batch":6},{"animal":"colom","label":"Colom","skin":1,"src":"../assets/fasiaflip/imatge_036.webp","batch":6},{"animal":"colom","label":"Colom","skin":2,"src":"../assets/fasiaflip/imatge_037.webp","batch":6},{"animal":"medusa","label":"Medusa","skin":1,"src":"../assets/fasiaflip/imatge_038.webp","batch":7},{"animal":"medusa","label":"Medusa","skin":2,"src":"../assets/fasiaflip/imatge_039.webp","batch":7},{"animal":"guepard","label":"Guepard","skin":1,"src":"../assets/fasiaflip/imatge_040.webp","batch":7},{"animal":"guepard","label":"Guepard","skin":2,"src":"../assets/fasiaflip/imatge_041.webp","batch":7},{"animal":"drac","label":"Drac","skin":1,"src":"../assets/fasiaflip/imatge_042.webp","batch":7},{"animal":"drac","label":"Drac","skin":2,"src":"../assets/fasiaflip/imatge_043.webp","batch":7},{"animal":"linx","label":"Linx","skin":1,"src":"../assets/fasiaflip/imatge_044.webp","batch":8},{"animal":"linx","label":"Linx","skin":2,"src":"../assets/fasiaflip/imatge_045.webp","batch":8},{"animal":"guineu","label":"Guineu","skin":1,"src":"../assets/fasiaflip/imatge_046.webp","batch":8},{"animal":"guineu","label":"Guineu","skin":2,"src":"../assets/fasiaflip/imatge_047.webp","batch":8},{"animal":"rinoceront","label":"Rinoceront","skin":1,"src":"../assets/fasiaflip/imatge_048.webp","batch":8},{"animal":"rinoceront","label":"Rinoceront","skin":2,"src":"../assets/fasiaflip/imatge_049.webp","batch":8},{"animal":"elefant","label":"Elefant","skin":1,"src":"../assets/fasiaflip/imatge_050.webp","batch":9},{"animal":"elefant","label":"Elefant","skin":2,"src":"../assets/fasiaflip/imatge_051.webp","batch":9},{"animal":"escarabat","label":"Escarabat","skin":1,"src":"../assets/fasiaflip/imatge_052.webp","batch":9},{"animal":"escarabat","label":"Escarabat","skin":2,"src":"../assets/fasiaflip/imatge_053.webp","batch":9},{"animal":"pingui","label":"Pingüí","skin":1,"src":"../assets/fasiaflip/imatge_054.webp","batch":9},{"animal":"pingui","label":"Pingüí","skin":2,"src":"../assets/fasiaflip/imatge_055.webp","batch":9}];const IMG={"portal0":"../assets/fasiaflip/imatge_056.webp","portal1":"../assets/fasiaflip/imatge_057.webp","portal2":"../assets/fasiaflip/imatge_058.webp","portal3":"../assets/fasiaflip/imatge_059.webp","portal4":"../assets/fasiaflip/imatge_060.webp","world0":"../assets/fasiaflip/imatge_061.webp","world1":"../assets/fasiaflip/imatge_062.webp","world2":"../assets/fasiaflip/imatge_063.webp","world3":"../assets/fasiaflip/imatge_064.webp","world4":"../assets/fasiaflip/imatge_065.webp","rival0":"../assets/fasiaflip/imatge_066.webp","rival1":"../assets/fasiaflip/imatge_067.webp","rival2":"../assets/fasiaflip/imatge_068.webp","rival3":"../assets/fasiaflip/imatge_069.webp","rival4":"../assets/fasiaflip/imatge_070.webp","rival5":"../assets/fasiaflip/imatge_071.webp","hourglass":"../assets/fasiaflip/imatge_072.webp","masterframe":"../assets/fasiaflip/imatge_073.webp","sprite":"../assets/fasiaflip/imatge_074.webp"};const LOGO="../assets/fasiaflip/imatge_075.webp";
+IMG.bg0='../assets/fasiaflip/imatge_076.webp';
+IMG.bg1='../assets/fasiaflip/imatge_077.webp';
+IMG.bg2='../assets/fasiaflip/imatge_078.webp';
+IMG.bg3='../assets/fasiaflip/imatge_079.webp';
+IMG.bg4='../assets/fasiaflip/imatge_080.webp';
+const names=['Bosc dels Records','Oceà dels Miralls','Temple de les Parelles','Dimensió Flip','Santuari de la Memòria'];const rivals=['Capibara','Ratolí','Colom','Camaleó','Mussol','Pingüí'];
+const counts={skin:[[4,5,6,7,8,9],[7,9,11,13,15,17],[12,15,18,21,24,27],[20,24,28,32,36,40],[28,33,38,43,48,54]],animal:[[4,4,5,5,6,6],[5,6,7,8,9,10],[7,8,10,11,13,14],[10,12,14,16,18,20],[13,15,17,19,21,22]]};
+const $=id=>document.getElementById(id);let screen='coverScreen',history=[],category='solo',mode='skin',world=0,rival=0,needed=4,players=['Jugador 1','Jugador 2'],turn=0,deck=[],opened=[],found=0,moves=0,seconds=0,remain=90,clock=null,busy=false,seen=new Map(),cpuTimer=null,started=false,score=[],timePairs=0,timeBoard=0,currentGame=0,lastSoloWin=false;
+const storageKey='fasiaflip-v2-progress';let progress={};try{progress=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){}function save(){localStorage.setItem(storageKey,JSON.stringify(progress))}function key(){return mode+'-'+world+'-'+rival}function won(w=world,r=rival){return !!progress[mode+'-'+w+'-'+r]}function applyTheme(id){const el=$(id);if(!el)return;const isSoloWorld=(category==='solo');if(isSoloWorld){const bg=IMG['bg'+world];el.style.backgroundImage=`linear-gradient(180deg,rgba(6,10,27,.25),rgba(6,10,27,.58) 20%,rgba(6,10,27,.84) 58%,rgba(6,10,27,.92) 100%), url('${bg}')`;}else{el.style.backgroundImage='';}const tag=id==='boardScreen'?$('worldTagBoard'):$('worldTagRivals');if(tag){if(isSoloWorld){tag.innerHTML=`🌟 <span>${names[world]}</span> <small>Portal ${world+1}</small>`;tag.style.display='inline-flex';}else{tag.style.display='none';}}}
+function show(id,backable=true){document.body.classList.toggle('on-cover',id==='coverScreen');document.body.classList.toggle('board-active',id==='boardScreen');if(backable&&screen!==id)history.push(screen);document.querySelectorAll('.screen').forEach(e=>e.classList.add('hide'));$(id).classList.remove('hide');screen=id;window.scrollTo(0,0);if(id==='boardScreen')requestAnimationFrame(layoutBoard)}$('coverPlay').onclick=()=>show('homeScreen');$('coverReturn').onclick=()=>{if(window.history.length>1){window.history.back()}else{window.location.href='../index.html'}};function goBack(){stop();let old=history.pop()||'coverScreen';show(old,false)}$('back').onclick=goBack;$('home').onclick=()=>{stop();history=[];show('homeScreen',false)};document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{category=b.dataset.start;if(category==='online'){show('onlineScreen')}else show('modeScreen')});$('onlineBack').onclick=goBack;
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(category==='solo'){renderPortals();show('portalsScreen')}else{renderSetup();show('setupScreen')}});
+function renderPortals(){let el=$('portals');el.innerHTML='';for(let i=0;i<5;i++){let unlocked=i===0||[0,1].every(r=>won(i-1,r));let n=rivals.filter((v,r)=>won(i,r)).length;let btn=document.createElement('button');btn.className='portal'+(unlocked?'':' locked');btn.innerHTML=`<span class="portal-art"><img src="${IMG['portal'+i]}" alt="${names[i]}">${!unlocked?'<span class="padlock">🔒</span>':''}</span><span class="progress">${n}/6 rivals</span>`;btn.onclick=()=>{if(!unlocked)return;world=i;applyTheme('rivalsScreen');renderRivals();show('rivalsScreen')};el.append(btn)}}
+function renderRivals(){ $('rivalsTitle').textContent=names[world]+' · Rivals';$('rivals').innerHTML='';for(let r=0;r<6;r++){let btn=document.createElement('button');btn.className='rival';btn.innerHTML=`<img src="${IMG['rival'+r]}" alt=""><strong>${rivals[r]}</strong><small>${counts[mode][world][r]} parelles · ${['Molt fàcil','Fàcil','Normal','Difícil','Expert','Gran Mestre'][r]}</small><small class="${won(world,r)?'done':r<2?'req':''}">${won(world,r)?'✓ Superat':r<2?'★ Necessari per avançar':'Repte opcional'}</small>`;btn.onclick=()=>{rival=r;needed=counts[mode][world][r];renderSetup();show('setupScreen')};$('rivals').append(btn)}}
+function renderSetup(){let c=$('setupContent');let t=$('setupTitle');if(category==='solo'){t.textContent=names[world]+' · '+rivals[rival];c.innerHTML=`<div class="row"><img src="${IMG['rival'+rival]}" style="height:170px;border-radius:15px"><div><h3>${rivals[rival]}</h3><p>${needed} parelles · ${mode==='skin'?'Mateixa skin':'Troba l’animal'}</p><p class="tiny">La CPU recordarà només cartes que s'hagin girat.</p></div></div>`}else if(category==='local'){t.textContent='Multijugador local';c.innerHTML=`<div class="settings"><label>Jugadors <select id="pCount">${[2,3,4,5].map(n=>`<option value="${n}">${n}</option>`).join('')}</select></label><label>Parelles <input id="pairCount" type="number" min="4" max="${mode==='skin'?54:27}" value="8" style="width:85px"></label></div><div class="localPlayers" id="playerInputs"></div>`;$('pCount').onchange=renderNames;renderNames()}else{t.textContent='Contrarellotge';c.innerHTML=`<div class="row"><img src="${IMG.hourglass}" style="width:95px;border-radius:12px"><div><h3>90 segons inicials</h3><p>+3 segons per cada parella! Taulers cada cop més grans.</p><p class="tiny">Fites: 15 parelles (+5), 30 (+8) i 50 (+12). Premis pendents de connectar a Fasia Verse.</p></div></div>`}}
+function renderNames(){let c=$('playerInputs');c.innerHTML='';for(let i=0;i<Number($('pCount').value);i++)c.innerHTML+=`<label>Jugador ${i+1}<input data-p="${i}" value="Jugador ${i+1}" maxlength="24"></label>`}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeDeck(n){if(mode==='skin'){let chosen=shuffle([...CARDS]).slice(0,n);return shuffle(chosen.flatMap((c,i)=>[{...c,pair:i,uid:i*2},{...c,pair:i,uid:i*2+1}]))}let groups={};CARDS.forEach(c=>(groups[c.animal]??=[]).push(c));let chosen=shuffle(Object.values(groups)).slice(0,n);return shuffle(chosen.flatMap((g,i)=>[{...g[0],pair:i,uid:i*2},{...g[1],pair:i,uid:i*2+1}]))}
+function stop(){clearInterval(clock);clearTimeout(cpuTimer);clock=null;currentGame++}function gameStart(){stop();found=0;moves=0;seconds=0;remain=90;timePairs=0;timeBoard=0;turn=0;started=false;seen=new Map();opened=[];busy=false;if(category==='local'){players=Array.from(document.querySelectorAll('[data-p]')).map(x=>x.value.trim()||'Jugador');needed=Math.min(mode==='skin'?54:27,Math.max(4,Number($('pairCount').value)||8))}else if(category==='time'){needed=4}players=category==='solo'?['Tu','CPU']:players;score=players.map(()=>0);startBoard();show('boardScreen')}
+function startBoard(){deck=makeDeck(needed);found=0;opened=[];busy=false;seen=new Map();renderBoard();requestAnimationFrame(layoutBoard);updateScore();setStatus(category==='time'?'Comença! Cada parella suma 3 segons.':`Torn de ${players[turn]}`);applyTheme('boardScreen');if(category==='time')startClock();if(category==='solo'&&turn===1)cpuTurn()}
+function startClock(){if(clock)return;clock=setInterval(()=>{if(category==='time'){remain--;seconds++;if(remain<=0){remain=0;stop();finish();return}}else if(started)seconds++;updateScore()},1000)}
+function renderBoard(){let el=$('board');el.innerHTML='';let n=deck.length;let cols=Math.max(2,Math.ceil(Math.sqrt(n)));el.style.setProperty('--cols',cols);el.classList.toggle('large',n>40);deck.forEach((c,i)=>{let b=document.createElement('button');b.className='tile';b.dataset.index=i;b.setAttribute('aria-label','Carta '+(i+1));b.innerHTML=`<span class="back">✦</span><img class="front" src="${c.src}" alt="${c.label}" loading="lazy">`;b.onclick=()=>flip(i,false);el.append(b)})}
+function layoutBoard(){
+ if(screen!=='boardScreen'||!deck.length)return;
+ const board=$('board'),area=$('boardScreen');
+ if(!board||!area||area.classList.contains('hide'))return;
+ const n=deck.length, gap=window.innerWidth<=600?4:7;
+ const bottom=area.querySelector('.row');
+ const bottomHeight=bottom?bottom.getBoundingClientRect().height:45;
+ const maxW=Math.max(160,Math.min(area.clientWidth-22,window.innerWidth-32)-20);
+ const top=board.getBoundingClientRect().top;
+ const maxH=Math.max(150,window.innerHeight-top-bottomHeight-35);
+ let best=null;
+ // Cada graella es dimensiona per l'amplada i l'alçada real disponibles.
+ // Prioritzem files completes, sense forats al mig.
+ for(let cols=2;cols<=Math.min(n,18);cols++){
+  const rows=Math.ceil(n/cols),empty=rows*cols-n;
+  const byW=(maxW-gap*(cols-1))/cols;
+  const byH=((maxH-gap*(rows-1))/rows)*.75;
+  const card=Math.min(160,byW,byH);
+  if(card<16)continue;
+  const aspect=cols/rows;
+  const target=Math.max(1,Math.min(2.3,maxW/maxH*.9));
+  let score=card*(1-.028*empty) - Math.abs(Math.log(aspect/target))*5;
+  if(cols>12)score-=8;
+  if(!best||score>best.score)best={cols,rows,card,score};
+ }
+ // En un memory de 10 cartes, la distribució d'ordinador és sempre 5 x 2.
+ // En 20 cartes, 5 x 4 (si hi ha espai).
+ if(window.innerWidth>=800&&(n===10||n===18||n===20)){
+  const cols=n===18?6:5,rows=n/cols;
+  const card=Math.min(160,(maxW-gap*4)/5,((maxH-gap*(rows-1))/rows)*.75);
+  if(card>=35)best={cols,rows,card,score:999};
+ }
+ if(!best)return;
+ const card=Math.max(16,Math.floor(best.card));
+ board.style.setProperty('--cols',best.cols);
+ board.style.setProperty('--card-width',card+'px');
+ board.style.setProperty('--board-gap',gap+'px');
+ // Les últimes cartes, quan no completen una fila, queden centrades.
+ const rest=n%best.cols;
+ [...board.children].forEach((tile,i)=>{
+  tile.style.gridColumn='';
+  if(rest&&i===n-rest){
+   tile.style.gridColumn=String(1+Math.floor((best.cols-rest)/2));
+  }
+ });
+}
+window.addEventListener('resize',()=>{if(screen==='boardScreen')requestAnimationFrame(layoutBoard)});
+function setStatus(txt){$('status').textContent=txt}function updateScore(){let bar=$('scorebar');if(category==='solo')bar.innerHTML=`<span class="pill">🧠 ${players[0]}: ${score[0]}</span><span class="pill">🤖 ${rivals[rival]}: ${score[1]}</span><span class="pill">Parelles: ${found}/${needed}</span><span class="pill">Moviments: ${moves}</span>`;else if(category==='local')bar.innerHTML=players.map((p,i)=>`<span class="tag ${i===turn?'active':''}">${escapeHtml(p)}: ${score[i]}</span>`).join('')+`<span class="pill">${found}/${needed} parelles</span>`;else bar.innerHTML=`<span class="pill">⏳ ${remain}s</span><span class="pill">Parelles totals: ${timePairs}</span><span class="pill">Tauler ${timeBoard+1}</span><span class="pill">${found}/${needed}</span>`}
+function escapeHtml(str){return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}
+function flip(i,fromCPU){let c=deck[i],button=$('board').children[i];if(!c||busy||opened.includes(i)||button.classList.contains('matched')||(category==='solo'&&((turn===1)!==fromCPU)))return;started=true;if(!clock)startClock();button.classList.add('up');opened.push(i);seen.set(i,c.pair);if(opened.length<2)return;busy=true;moves++;let [a,b]=opened,correct=deck[a].pair===deck[b].pair;let id=currentGame;setTimeout(()=>{if(id!==currentGame)return;if(correct){$('board').children[a].classList.add('matched');$('board').children[b].classList.add('matched');found++;score[turn]++;if(category==='time'){timePairs++;remain+=3}setStatus('✨ Parella trobada!');if(found===needed){updateScore();setTimeout(()=>{if(id!==currentGame)return;if(category==='time'){timeBoard++;needed=Math.min(mode==='skin'?54:27,needed+2);startBoard()}else finish()},450);opened=[];busy=false;return}}else{$('board').children[a].classList.remove('up');$('board').children[b].classList.remove('up');if(category!=='time')turn=(turn+1)%players.length;setStatus(category==='time'?'Torna-ho a intentar':`Torn de ${players[turn]}`)}opened=[];busy=false;updateScore();if(category==='solo'&&turn===1)cpuTurn()},correct?450:850)}
+function cpuTurn(){let id=currentGame;cpuTimer=setTimeout(()=>{if(id!==currentGame||turn!==1||busy)return;let available=deck.map((c,i)=>i).filter(i=>!$('board').children[i].classList.contains('matched'));let capacity=[0,2,5,10,18,14][rival],mistake=[.8,.55,.35,.2,.08,.20][rival];let known=[...seen.entries()].filter(([i])=>available.includes(i)).slice(-capacity);let byPair={};for(let [i,p] of known)(byPair[p]??=[]).push(i);let candidate=Object.values(byPair).find(a=>a.length>=2);let pick= candidate&&Math.random()>mistake?candidate.slice(0,2):shuffle([...available]).slice(0,2);flip(pick[0],true);cpuTimer=setTimeout(()=>{if(id===currentGame)flip(pick[1],true)},510)},820)}
+function finish(){
+stop();let title='Partida acabada!';let body='';lastSoloWin=false;
+if(category==='solo'){
+ const win=score[0]>score[1],tie=score[0]===score[1];lastSoloWin=win;
+ title=win?'🏆 Has guanyat!':tie?'🤝 Empat!':'🤖 Ha guanyat '+rivals[rival];
+ body=`Tu: ${score[0]} parelles · CPU: ${score[1]} parelles.`;
+ if(win){
+  const wasUnlocked=world<4&&[0,1].every(r=>won(world,r));
+  progress[key()]=true;save();
+  body+=' Victòria registrada en aquest navegador.';
+  if(world<4&&rival===1&&!wasUnlocked&&[0,1].every(r=>won(world,r))){
+   body+=`<p class="unlock-message">🌟 Nou portal desbloquejat: <strong>${names[world+1]}</strong>!</p>`;
+  }
+  $('resultAgain').textContent=rival<5?'▶ SEGÜENT RIVAL':'🌟 TORNAR ALS PORTALS';
+  $('resultMenu').textContent='↩ TORNAR ALS RIVALS';
+ }else{
+  $('resultAgain').textContent='↻ TORNAR-HO A PROVAR';
+  $('resultMenu').textContent='↩ TORNAR ALS RIVALS';
+ }
+}else if(category==='local'){
+ let max=Math.max(...score);title='🏆 Final de partida';
+ body=players.map((p,i)=>`${escapeHtml(p)}: ${score[i]}`).join(' · ')+'<p>Guanyador(s): '+players.filter((p,i)=>score[i]===max).map(escapeHtml).join(', ')+'</p>';
+ $('resultAgain').textContent='↻ TORNAR A JUGAR';$('resultMenu').textContent='↩ TORNAR AL MENÚ';
+}else{
+ title='⏳ Temps esgotat!';let old=Number(progress['best-'+mode]||0);
+ progress['best-'+mode]=Math.max(old,timePairs);save();
+ body=`Has trobat <b>${timePairs} parelles</b> en aquesta partida. Rècord personal: ${progress['best-'+mode]}.<p>Desafiaments: ${[15,30,50].map(n=>timePairs>=n?'✅ '+n:'🔒 '+n).join(' · ')} parelles</p>`;
+ $('resultAgain').textContent='↻ TORNAR A JUGAR';$('resultMenu').textContent='↩ TORNAR AL MENÚ';
+}
+$('resultTitle').textContent=title;$('resultBody').innerHTML=body;show('resultScreen')
+}
+$('play').onclick=gameStart;$('quit').onclick=()=>{stop();goBack()};$('restart').onclick=()=>{if(confirm('Vols reiniciar la partida?'))gameStart()};$('resultAgain').onclick=()=>{
+ if(category==='solo'){
+  if(lastSoloWin){
+   if(rival<5){rival++;needed=counts[mode][world][rival];gameStart()}
+   else{renderPortals();show('portalsScreen')}
+  }else{needed=counts[mode][world][rival];gameStart()}
+ }else{renderSetup();show('setupScreen')}
+};
+$('resultMenu').onclick=()=>{
+ if(category==='solo'){applyTheme('rivalsScreen');renderRivals();show('rivalsScreen')}
+ else{history=[];show('homeScreen',false)}
+};$('logo').src=LOGO;$('headerLogo').src=LOGO;
+</script></body></html>
