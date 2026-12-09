@@ -22,6 +22,8 @@
 #adventSnow [data-hearts] { color: #ff8291; letter-spacing: .24em; font-size: 1.3rem; }
 #adventSnow .lost { opacity: .24; }
 .advent-snow-field {
+  width: 100%;
+  box-sizing: border-box;
   position: relative;
   min-height: 390px;
   max-height: 620px;
@@ -54,25 +56,28 @@
   width: clamp(62px, 12vw, 100px);
   height: clamp(75px, 13vw, 110px);
   padding: 0;
-  border: 2px solid #eff8ff;
-  border-radius: 18px 18px 7px 7px;
-  overflow: hidden;
-  background: #17364b;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
   color: white;
   cursor: pointer;
   transform: translateX(-50%);
   touch-action: manipulation;
   animation: advent-snow-peek .2s ease-out both;
 }
-.advent-snow-target img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; }
+.advent-snow-target img { display: block; width: 100%; height: calc(100% - 13px); margin-top: 13px; object-fit: contain; object-position: bottom; }
 .advent-snow-target span {
   position: absolute;
-  inset: 0 0 auto;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  border-radius: 1em;
   color: white;
   background: #102f26eb;
   font-size: clamp(10px, 1.6vw, 14px);
   font-weight: 900;
-  padding: 3px 1px;
+  padding: 1px 6px;
 }
 .advent-snow-target[data-kind="attacker"] span { background: #8b1930; }
 .advent-snow-target[data-kind="friend"] span { background: #155776; }
@@ -88,13 +93,9 @@
   left: 50%;
   top: 87%;
   transform: translate(-50%, -50%);
-  width: clamp(51px, 10vw, 73px);
-  aspect-ratio: 1;
-  object-fit: cover;
-  object-position: center 25%;
-  border-radius: 50%;
-  border: 2px solid #eefaff;
-  box-shadow: 0 0 18px #adddff9c;
+  width: clamp(66px, 12vw, 118px);
+  height: 24%;
+  object-fit: contain;
   pointer-events: none;
 }
 .advent-snow-fx, .advent-snow-surface { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -153,4 +154,36 @@
 #adventSnow [data-feedback] { min-height: 2em; margin: 7px 2px 0; color: #ffe3a0; }
 @media (prefers-reduced-motion: reduce) {
   .advent-snow-target, .advent-snow-field.celebrate .advent-snow-surface { animation: none; }
+}
+
+.advent-snow-points { text-align: center; }
+.advent-snow-points strong { color: #ffe398; }
+.advent-snow-points [data-score] { font-size: .85em; }
+.advent-snow-legend:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.advent-snow-legend section {
+  padding: 7px 4px;
+  border-radius: 9px;
+  background: #ffffff10;
+}
+.advent-snow-legend section div { display: flex; justify-content: center; }
+.advent-snow-legend img { width: 47%; height: 64px; object-fit: contain; object-position: bottom; }
+.advent-snow-legend strong, .advent-snow-legend small { display: block; margin-top: 4px; line-height: 1.25; }
+.advent-snow-field:has(.advent-snow-legend:not([hidden])) {
+  height: auto;
+  max-height: none;
+  align-content: center;
+}
+.advent-snow-field:has(.advent-snow-legend:not([hidden])) .advent-snow-overlay { position: relative; }
+@media (max-width: 600px) {
+  .advent-snow-hud { display: grid; grid-template-columns: 1fr auto; }
+  .advent-snow-points { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: space-between; }
+  .advent-snow-legend:not([hidden]) { grid-template-columns: 1fr; gap: 4px; }
+  .advent-snow-legend section { display: grid; grid-template-columns: 84px 1fr; align-content: center; column-gap: 8px; text-align: left; }
+  .advent-snow-legend section div { grid-row: span 2; align-self: center; }
+  .advent-snow-legend img { height: 44px; }
 }

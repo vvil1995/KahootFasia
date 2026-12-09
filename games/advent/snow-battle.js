@@ -7,6 +7,12 @@ const adventSnowLevels = [
 ];
 
 function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
+  const sprite = name => `assets/advent/day-10/${name}.webp`;
+  const types = {
+    rival: { label: "Rival", sign: "🎯", sprites: ["guineu-grinch", "conill-grinch"] },
+    attacker: { label: "Atacant", sign: "❗", sprites: ["os-rentador-grinch"] },
+    friend: { label: "Amic", sign: "🤝", sprites: ["gat-elf", "capibara-noel"] },
+  };
   stage.innerHTML = `
     <header class="advent-tree-header">
       <button type="button" class="btn secondary" data-back>← Calendari</button>
@@ -16,8 +22,8 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
     </header>
     <div class="advent-snow-hud">
       <strong data-level></strong>
-      <div><progress aria-label="Punts"></progress> <span data-score></span></div>
-      <span data-hearts role="img"></span>
+      <div class="advent-snow-points"><strong data-remaining></strong><div><progress aria-label="Punts"></progress> <span data-score></span></div></div>
+      <div>Vides <span data-hearts role="img"></span></div>
     </div>
     <div class="advent-snow-field">
       <div class="advent-snow-spots"></div>
@@ -28,7 +34,20 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
         <div class="advent-snow-dialog">
           <h3></h3>
           <p data-message></p>
-          <p class="advent-snow-legend">🎯 Rival: +1 punt · 🤝 Amic: −2 punts<br>❗ Atura l’atacant abans que et llanci la bola.</p>
+          <div class="advent-snow-legend">
+            <section>
+              <div><img src="${sprite("guineu-grinch")}" alt=""><img src="${sprite("conill-grinch")}" alt=""></div>
+              <strong>🎯 Llança la bola</strong><small>Rivals de Grinch · +1 punt</small>
+            </section>
+            <section>
+              <div><img src="${sprite("os-rentador-grinch")}" alt=""></div>
+              <strong>❗ Atura’l primer</strong><small>El Grinch amb bola et pot treure una vida.</small>
+            </section>
+            <section>
+              <div><img src="${sprite("gat-elf")}" alt=""><img src="${sprite("capibara-noel")}" alt=""></div>
+              <strong>🤝 Deixa’ls passar</strong><small>L’elf i el Pare Noel són amics · −2 si els toques.</small>
+            </section>
+          </div>
           <img data-prize hidden>
           <p data-save role="status"></p>
           <button type="button" class="btn" data-action></button>
@@ -46,20 +65,12 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
   const mute = find("[data-mute]");
   const feedback = find("[data-feedback]");
   const saveStatus = find("[data-save]");
-  const allies = [adventCatchRoot + "personatges/gat_elf.webp", "assets/avatars/exclusius/capibara_ren.webp"];
-  const rivals = [adventCatchRoot + "personatges/hulk_pare_noel.webp", "assets/avatars/exclusius/lleo_trencanous.webp",
-    "assets/avatars/exclusius/golden_arbre_nadal.webp"];
-  const types = {
-    rival: { label: "Rival", sign: "🎯" },
-    attacker: { label: "Atacant", sign: "❗" },
-    friend: { label: "Amic", sign: "🤝" },
-  };
   const top = [[18, 30], [50, 30], [82, 30]];
   const bottom = [[13, 65], [38, 65], [62, 65], [87, 65]];
   const player = [50, 87];
   const controller = new AbortController();
   const { signal } = controller;
-  find(".advent-snow-player").src = reward.image;
+  find(".advent-snow-player").src = sprite("os-polar");
   const prize = find("[data-prize]");
   prize.src = reward.image;
   prize.alt = reward.name;
@@ -99,10 +110,12 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
 
   function hud() {
     const { goal, title } = adventSnowLevels[level];
-    find("[data-level]").textContent = `Nivell ${level + 1}/3 · ${title}`;
+    find("[data-level]").textContent = `Nivell ${level + 1}/${adventSnowLevels.length} · ${title}`;
     find("progress").max = goal;
     find("progress").value = score;
     find("[data-score]").textContent = `${score} / ${goal} punts`;
+    const remaining = goal - score;
+    find("[data-remaining]").textContent = remaining === 1 ? "Falta 1 punt" : `Falten ${remaining} punts`;
     const hearts = find("[data-hearts]");
     hearts.innerHTML = Array.from({ length: 3 }, (_, i) =>
       `<span aria-hidden="true"${i >= lives ? ' class="lost"' : ""}>♥</span>`).join("");
@@ -113,7 +126,7 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
     overlay.hidden = false;
     find("h3").textContent = heading;
     find("[data-message]").textContent = text;
-    find(".advent-snow-legend").hidden = phase === "finished";
+    find(".advent-snow-legend").hidden = phase !== "intro";
     action.textContent = label;
     action.onclick = callback;
     action.disabled = !callback;
@@ -199,9 +212,8 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
     targets = kinds.map((kind, index) => {
       const slot = slots[index];
       const button = spots.children[slot].querySelector("button");
-      const pool = kind === "friend" ? allies : rivals;
-      const { label, sign } = types[kind];
-      button.querySelector("img").src = pool[Math.floor(Math.random() * pool.length)];
+      const { label, sign, sprites } = types[kind];
+      button.querySelector("img").src = sprite(sprites[Math.floor(Math.random() * sprites.length)]);
       button.querySelector("span").textContent = `${sign} ${label}`;
       button.setAttribute("aria-label", label);
       button.dataset.kind = kind;
