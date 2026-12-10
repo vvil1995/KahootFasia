@@ -92,11 +92,20 @@
   z-index: 1;
   left: 50%;
   top: 87%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scaleX(var(--facing, 1));
   width: clamp(66px, 12vw, 118px);
   height: 24%;
   object-fit: contain;
   pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .advent-snow-field.playing .advent-snow-player {
+    animation: advent-bear-breathe 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes advent-bear-breathe {
+    from { scale: 1; }
+    to { scale: 1.015 1.035; }
+  }
 }
 .advent-snow-fx, .advent-snow-surface { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .advent-snow-ball, .advent-snow-burst { position: absolute; transform: translate(-50%, -50%); }

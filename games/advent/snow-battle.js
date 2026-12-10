@@ -70,7 +70,9 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
   const player = [50, 87];
   const controller = new AbortController();
   const { signal } = controller;
-  find(".advent-snow-player").src = sprite("os-polar");
+  const bear = find(".advent-snow-player");
+  bear.src = sprite("os-polar");
+  let throwMotion;
   const prize = find("[data-prize]");
   prize.src = reward.image;
   prize.alt = reward.name;
@@ -177,12 +179,15 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
   }
 
   function stop() {
+    field.classList.remove("playing");
+    throwMotion?.cancel();
     cancelAnimationFrame(raf);
     raf = 0;
   }
 
   function resume() {
     phase = "playing";
+    field.classList.add("playing");
     overlay.hidden = true;
     pause.disabled = false;
     for (const target of targets) if (target.active) target.button.disabled = false;
@@ -249,6 +254,23 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
     });
   }
 
+  function throwFromPaw(targetX) {
+    const direction = targetX < player[0] ? -1 : 1;
+    bear.style.setProperty("--facing", direction);
+    throwMotion?.cancel();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      throwMotion = bear.animate([
+        { rotate: `${-4 * direction}deg` },
+        { rotate: `${11 * direction}deg`, translate: `${5 * direction}px -4px`, offset: .35 },
+        { rotate: "0deg", translate: "0 0" },
+      ], { duration: 330, easing: "ease-out" });
+    }
+    // The raised paw is near the upper outside corner of the square sprite.
+    const size = Math.min(bear.clientWidth, bear.clientHeight);
+    return [player[0] + direction * 38 * size / field.clientWidth,
+      player[1] - 25 * size / field.clientHeight];
+  }
+
   function shoot(slot) {
     const target = targets.find(item => item.slot === slot && item.active);
     if (phase !== "playing" || !target || time >= target.end) return;
@@ -256,7 +278,7 @@ function playAdventSnowBattle(stage, reward, onComplete, onExit, onReplay) {
     target.active = false;
     target.button.disabled = true;
     const position = positions[slot];
-    projectile(player, [position[0], position[1] - 4], false, () => {
+    projectile(throwFromPaw(position[0]), [position[0], position[1] - 4], false, () => {
       hide(target);
       burst(position, false);
       if (target.kind === "friend") {
