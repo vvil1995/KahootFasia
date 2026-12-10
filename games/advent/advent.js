@@ -9,11 +9,12 @@
   const challenge = $("#adventChallenge");
   const rewardImage = $("#adventReward");
   const welcome = "Benvingut a Fàsia Advent! Durant aquests 13 dies hauràs de superar reptes nadalencs per aconseguir regals exclusius. Ajuda els animals de Fàsia Verse i gaudeix de la màgia del Nadal!";
-  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle };
+  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle, delivery: startDelivery };
   const catchStage = $("#adventCatch");
   const treeStage = $("#adventTree");
   const lightsStage = $("#adventLights");
   const snowStage = $("#adventSnow");
+  const deliveryStage = $("#adventDelivery");
   let stopActivity;
   let profileId;
   let profile;
@@ -28,7 +29,7 @@
       stopActivity();
       stopActivity = null;
     }
-    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage]) {
+    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage, deliveryStage]) {
       element.classList.toggle("hidden", element.id !== id);
     }
     window.scrollTo(0, 0);
@@ -136,7 +137,7 @@
     if (!fasiaAdventIsOpen(day.day)) {
       showPanel(heading, `Pots obrir aquesta finestra a partir del ${day.day} de desembre de 2026.`, back, openCalendar);
     } else if (owns(day)) {
-      if (day.game === "catchOrnaments" || day.game === "decorateTree" || day.game === "lightTree" || day.game === "snowBattle") {
+      if (day.game === "catchOrnaments" || day.game === "decorateTree" || day.game === "lightTree" || day.game === "snowBattle" || day.game === "delivery") {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, "Torna a jugar", () => activities[day.game](day), day.reward);
       } else {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, back, openCalendar, day.reward);
@@ -202,6 +203,13 @@
       openCalendar, () => startSnowBattle(day));
   }
 
+  function startDelivery(day) {
+    switchView("adventDelivery");
+    stopActivity = playAdventDelivery(deliveryStage, openCalendar, () =>
+      saveReward(day, "Ho heu aconseguit! Gràcies al Hulk Pare Noel i al Capibara Ren, tots els nens i nenes tindran els seus regals de Nadal!",
+        "Estem desant la recompensa…"));
+  }
+
   async function persistReward(day, version) {
     const column = ownershipColumn(day.reward);
     const row = await updateProfile(column, raw => {
@@ -221,6 +229,8 @@
       if (version !== viewVersion) return;
       if (day.game === "catchOrnaments") {
         showPanel("🎉 Gat Elf desbloquejat!", success, "Torna a jugar", () => startCatchOrnaments(day), day.reward);
+      } else if (day.game === "delivery") {
+        showPanel("Capibara Ren desbloquejat!", success, "Torna a jugar", () => startDelivery(day), day.reward);
       } else {
         showPanel("🎉 Repte superat!", success, "Torna al calendari", openCalendar, day.reward);
       }
