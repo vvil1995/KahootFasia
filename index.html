@@ -4868,6 +4868,12 @@ button.profile-collection-card{cursor:pointer}
 /* ===== FASIA VERSE · MOTOR GENÈRIC DE DESAFIAMENTS V1 ===== */
 const CHALLENGE_CATALOG=[
   {id:"bubble_coins_10",area:"bubble",icon:"🫧",name:"PRIMERES BOMBOLLES",condition:"Supera 10 nivells.",stat:"bubble.levels",target:10,reward:{"type":"coins","amount":5,"label":"🪙 5 monedes"}},
+  {"id":"flip_story_world1","area":"fasiaflip","icon":"🌲","name":"PRIMER PORTAL","condition":"Derrota els 6 rivals del Bosc dels Records en una modalitat.","stat":"fasiaflip.storyWorld1","target":1,"reward":{"type":"coins","amount":3,"label":"🪙 3 monedes"}},
+  {"id":"flip_story_world3","area":"fasiaflip","icon":"🌊","name":"MIG CAMÍ","condition":"Completa els 3 primers mons en una mateixa modalitat.","stat":"fasiaflip.storyWorld3","target":1,"reward":{"type":"coins","amount":5,"label":"🪙 5 monedes"}},
+  {"id":"flip_story_world5","area":"fasiaflip","icon":"🌍","name":"VIATGER DIMENSIONAL","condition":"Completa els 5 mons en una mateixa modalitat.","stat":"fasiaflip.storyWorld5","target":1,"reward":{"type":"coins","amount":8,"label":"🪙 8 monedes"}},
+  {"id":"flip_story_double_penguin","area":"fasiaflip","icon":"🐧","name":"DOBLE VICTÒRIA","condition":"Derrota el Pingüí del Santuari de la Memòria en les dues modalitats.","stat":"fasiaflip.storyDoublePenguin","target":1,"reward":{"type":"exclusive","id":"linx_dels_portals","label":"Linx dels Portals"}},
+  {"id":"flip_story_animal_master","area":"fasiaflip","icon":"🐾","name":"MESTRE DELS ANIMALS","condition":"Derrota els 30 rivals en la modalitat Troba l'animal.","stat":"fasiaflip.storyAnimal30","target":30,"reward":{"type":"exclusive","id":"axolot_dels_miralls","label":"Axolot dels Miralls"}},
+  {"id":"flip_story_skin_master","area":"fasiaflip","icon":"🃏","name":"MESTRE DE LES SKINS","condition":"Derrota els 30 rivals en la modalitat Troba la mateixa skin.","stat":"fasiaflip.storySkin30","target":30,"reward":{"type":"exclusive","id":"drac_de_les_cartes","label":"Drac de les Cartes"}},
   {"id":"flip_time_15","area":"fasiaflip","icon":"🦎","name":"CONTRARELLOTGE · 15 PARELLES","condition":"Troba 15 parelles en una sola partida de Contrarellotge, en qualsevol mode.","stat":"fasiaflip.timePairs","target":15,"reward":{"type":"exclusive","id":"camaleo_fasia_flip","label":"Camaleó Fàsia Flip"}},
   {"id":"flip_time_30","area":"fasiaflip","icon":"🐧","name":"CONTRARELLOTGE · 30 PARELLES","condition":"Troba 30 parelles en una sola partida de Contrarellotge, en qualsevol mode.","stat":"fasiaflip.timePairs","target":30,"reward":{"type":"exclusive","id":"pingui_cor_de_gel","label":"Pingüí Cor de Gel"}},
   {"id":"flip_time_50","area":"fasiaflip","icon":"🌌","name":"CONTRARELLOTGE · 50 PARELLES","condition":"Troba 50 parelles en una sola partida de Contrarellotge, en qualsevol mode.","stat":"fasiaflip.timePairs","target":50,"reward":{"type":"exclusive","id":"pingui_aurora_boreal","label":"Pingüí Aurora Boreal"}},
@@ -4991,6 +4997,9 @@ const PUZZLE_CONFIG={
 };
 
 const CHALLENGE_REWARD_ASSETS={
+  axolot_dels_miralls:"assets/avatars/exclusius/axolot_dels_miralls.webp",
+  drac_de_les_cartes:"assets/avatars/exclusius/drac_de_les_cartes.webp",
+  linx_dels_portals:"assets/avatars/exclusius/linx_dels_portals.webp",
   camaleo_fasia_flip:"assets/avatars/exclusius/camaleo_fasia_flip.webp",
   pingui_cor_de_gel:"assets/avatars/exclusius/pingui_cor_de_gel.webp",
   pingui_aurora_boreal:"assets/avatars/exclusius/pingui_aurora_boreal.webp",
@@ -5085,9 +5094,24 @@ function challengeState(){
     const portals=Math.max(...modes.map(mode=>[0,1,2,3,4].filter(world=>
       flip[mode+"-"+world+"-0"]===true&&flip[mode+"-"+world+"-1"]===true
     ).length));
+    // La història es calcula exclusivament a partir del progrés del perfil actual.
+    const allWon=(mode,world)=>[0,1,2,3,4,5].every(rival=>flip[mode+"-"+world+"-"+rival]===true);
+    const worldsDone=mode=>[0,1,2,3,4].map(world=>allWon(mode,world));
+    const skinWorlds=worldsDone("skin"),animalWorlds=worldsDone("animal");
+    const countWins=mode=>[0,1,2,3,4].reduce((n,world)=>n+[0,1,2,3,4,5].filter(rival=>flip[mode+"-"+world+"-"+rival]===true).length,0);
+    const story={
+      storyWorld1:Number(skinWorlds[0]||animalWorlds[0]),
+      storyWorld3:Number([skinWorlds,animalWorlds].some(arr=>arr.slice(0,3).every(Boolean))),
+      storyWorld5:Number([skinWorlds,animalWorlds].some(arr=>arr.every(Boolean))),
+      storyDoublePenguin:Number(flip["skin-4-5"]===true&&flip["animal-4-5"]===true),
+      storySkin30:countWins("skin"),
+      storyAnimal30:countWins("animal")
+    };
     state.stats.fasiaflip={
+      ...saved,
       timePairs:Math.max(Number(saved.timePairs)||0,timePairs),
-      portals:Math.max(Number(saved.portals)||0,portals)
+      portals:Math.max(Number(saved.portals)||0,portals),
+      ...Object.fromEntries(Object.entries(story).map(([k,v])=>[k,Math.max(Number(saved[k])||0,v)]))
     };
   }
   const bubble=state.bubble||{};
@@ -5778,11 +5802,14 @@ const SHOP_CONFIG={
   {id:"iguana_esquelet",name:"IGUANA ESQUELET",price:10,available:false,event:"halloween",image:"assets/avatars/iguana_esquelet.webp",cropIndex:null}
 ]},
 {id:"axolot",name:"AXOLOT",emoji:"🦎",skins:[
+  {id:"axolot_dels_miralls",name:"AXOLOT DELS MIRALLS",price:0,available:true,exclusiveChallenge:true,image:"assets/avatars/exclusius/axolot_dels_miralls.webp"},
   {id:"bubble_axolot",name:"AXOLOT BUBBLE",price:0,available:true,exclusiveChallenge:true,image:"assets/avatars/exclusius/bubble_axolot.webp"},
   {id:"axolot_cientific",name:"AXOLOT CIENTÍFIC",price:15,available:true,event:null,image:"assets/avatars/axolot_cientific.webp",cropIndex:null},
   {id:"axolot_astronauta",name:"AXOLOT ASTRONAUTA",price:20,available:true,event:null,image:"assets/avatars/axolot_astronauta.webp",cropIndex:null},
   {id:"axolot_reno",name:"AXOLOT RENO",price:10,available:false,event:"christmas",image:"assets/avatars/axolot_reno.webp",cropIndex:null}
 ]},
+{id:"drac",name:"DRAC",emoji:"🐉",exclusive:true,skins:[{id:"drac_de_les_cartes",name:"DRAC DE LES CARTES",price:0,available:true,exclusiveChallenge:true,image:"assets/avatars/exclusius/drac_de_les_cartes.webp"}]},
+{id:"linx",name:"LINX",emoji:"🐈",exclusive:true,skins:[{id:"linx_dels_portals",name:"LINX DELS PORTALS",price:0,available:true,exclusiveChallenge:true,image:"assets/avatars/exclusius/linx_dels_portals.webp"}]},
 {id:"colom",name:"COLOM",emoji:"🕊️",skins:[
   {id:"colom_rus",name:"COLOM RUS",price:15,available:true,event:null,image:"assets/avatars/colom_rus.webp",cropIndex:null},
   {id:"colom_rei",name:"COLOM REI",price:40,available:true,event:null,image:"assets/avatars/colom_rei.webp",cropIndex:null},
