@@ -1,0 +1,17 @@
+#adventStar { width: min(1050px,100%); box-sizing: border-box; margin: auto; padding: 10px clamp(8px,2vw,24px) 20px; color: #fff4df; }
+#adventStar [hidden] { display: none; }
+.star-intro { max-width: 700px; margin: 14px auto; padding: 14px; text-align: center; background: #103328; border: 1px solid #e7c36a; border-radius: 16px; }
+.star-intro img { display: block; width: 100%; border-radius: 10px; }
+.star-hud { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; background: #14392e; border: 1px solid #d5ad5c; border-radius: 12px; }
+.star-game { margin: 12px auto; }
+.star-game [data-cue] { margin: .6em 0; text-align: center; color: #ffe2a1; font-weight: bold; }
+.star-table { position: relative; height: clamp(240px,36vw,410px); overflow: hidden; border: 2px solid #deb85f; border-radius: 16px; background: #302216 url("../../assets/advent/day-14/taller.webp") center / cover; }
+.star-box { position: absolute; width: min(145px,calc(85% / var(--count))); aspect-ratio: 1; padding: 0; border: 0; background: transparent; transform: translate(-50%,-50%); touch-action: manipulation; cursor: pointer; }
+.star-box:disabled { opacity: 1; cursor: default; }
+.star-box:focus-visible { outline: 3px solid #ffdd89; outline-offset: 3px; border-radius: 12px; }
+.star-package { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 4px #25120895); }
+.star-token { position: absolute; left: 26%; bottom: 60%; width: 48%; height: 48%; object-fit: contain; filter: drop-shadow(0 0 8px #fcdb77); }
+@media (prefers-reduced-motion: no-preference) {
+  .star-sparkle .star-token { animation: star-found .65s ease-in-out 2 alternate; }
+  @keyframes star-found { to { transform: translateY(-8%) scale(1.13); filter: drop-shadow(0 0 16px #fff3be); } }
+}

@@ -3964,9 +3964,10 @@ button.profile-collection-card{cursor:pointer}
 <link rel="stylesheet" href="games/advent/light-tree.css">
 <link rel="stylesheet" href="games/advent/snow-battle.css">
 <link rel="stylesheet" href="games/advent/delivery.css">
+<link rel="stylesheet" href="games/advent/hidden-star.css">
 <link rel="stylesheet" href="assets/ui/themes.css?v=3">
 <script src="assets/ui/theme-season.js"></script>
-<script src="games/advent/config.js?v=day11"></script>
+<script src="games/advent/config.js?v=day14"></script>
 </head>
 <body>
 <div class="app">
@@ -4227,6 +4228,7 @@ button.profile-collection-card{cursor:pointer}
   <div id="adventLights" class="hidden"></div>
   <div id="adventSnow" class="hidden"></div>
   <div id="adventDelivery" class="hidden"></div>
+  <div id="adventStar" class="hidden"></div>
   <div id="adventPanel" class="hidden">
     <h2 id="adventTitle" tabindex="-1"></h2>
     <p id="adventMessage"></p>
@@ -5818,6 +5820,7 @@ const SHOP_CONFIG={
 {id:"mussol",name:"MUSSOL",emoji:"🦉",free:true,skins:variantData["MUSSOL"].map((x,i)=>({id:`mussol_${i}`,name:x[0],price:i<2?0:20,image:x[1],free:i<2,available:true,event:null})).concat([{id:"nexus4_mussol",name:"MUSSOL NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_mussol.webp"}])},
 {id:"capibara",name:"CAPIBARA",emoji:"🦫",free:true,skins:variantData["CAPIBARA"].map((x,i)=>({id:`capibara_${i}`,name:x[0],price:i<2?0:20,image:x[1],free:i<2,available:true,event:null})).concat([{id:"nexus4_capibara",name:"CAPIBARA NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_capibara.webp"}])},
 {id:"camaleo",name:"CAMALEÓ",emoji:"🦎",exclusive:true,skins:[{"id":"bubble_camaleo","name":"CAMALEÓ BUBBLE","price":0,"available":true,"event":null,"exclusiveChallenge":true,"cropIndex":null,"image":"assets/avatars/exclusius/bubble_camaleo.webp"},{id:"nexus4_camaleo",name:"CAMALEÓ NEXUS 4",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/nexus4_camaleo.webp"},{id:"fasia_rush_camaleo",name:"CAMALEÓ FASIA RUSH",price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/fasia_rush_camaleo.webp"},{"id":"camaleo_fasia_flip","name":"CAMALEÓ FÀSIA FLIP","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/camaleo_fasia_flip.webp"}]},
+{id:"panda",name:"PANDA",emoji:"🐼",exclusive:true,skins:[]},
 {id:"pingui",name:"PINGÜÍ",emoji:"🐧",exclusive:true,skins:[{"id":"pingui_cor_de_gel","name":"PINGÜÍ COR DE GEL","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/pingui_cor_de_gel.webp"},{"id":"pingui_aurora_boreal","name":"PINGÜÍ AURORA BOREAL","price":0,"available":true,"exclusiveChallenge":true,"image":"assets/avatars/exclusius/pingui_aurora_boreal.webp"}]},
 {id:"ratoli",name:"RATOLÍ",emoji:"🐭",skins:[
       {id:"ratoli_dentista",name:"RATOLÍ DENTISTA",price:15,available:true,event:null,image:"assets/avatars/ratoli_dentista.webp"},
@@ -6425,7 +6428,7 @@ function setModalPreview(container,skin){
   container.appendChild(v.wrap);
 }
 function openPurchaseConfirm(skinId){
-  const s=findShopSkin(skinId);if(!s||isSkinOwned(skinId)||!isSkinAvailable(s))return;
+  const s=findShopSkin(skinId);if(!s||s.exclusiveChallenge||isSkinOwned(skinId)||!isSkinAvailable(s))return;
   pendingPurchaseSkinId=skinId;
   setModalPreview($("#shopConfirmPreview"),s);
   $("#shopConfirmText").innerHTML=`SEGUR QUE VOLS COMPRAR <b>${s.name}</b> PER <b>${s.price} MONEDES</b>?`;
@@ -6444,7 +6447,7 @@ async function processSkinPurchase(){
   try{
     const skin=findShopSkin(pendingPurchaseSkinId);
     if(!skin)throw new Error("SKIN NO TROBADA");
-    if(!isSkinAvailable(skin))throw new Error("SKIN NO DISPONIBLE");
+    if(skin.exclusiveChallenge||!isSkinAvailable(skin))throw new Error("SKIN NO DISPONIBLE PER COMPRAR");
     await refreshCurrentProfile();
     if(isSkinOwned(skin.id)){
       closePurchaseConfirm();
@@ -8373,7 +8376,8 @@ $("#startGame").onclick=async()=>{
 <script src="games/advent/light-tree.js"></script>
 <script src="games/advent/snow-battle.js"></script>
 <script src="games/advent/delivery.js"></script>
-<script src="games/advent/advent.js?v=day11"></script>
+<script src="games/advent/hidden-star.js"></script>
+<script src="games/advent/advent.js?v=day14"></script>
 
 
 
