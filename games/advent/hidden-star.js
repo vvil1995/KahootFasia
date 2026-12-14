@@ -2,10 +2,10 @@
 
 const adventStarLevels = [
   { boxes: 3, swaps: 3, duration: 1350 },
-  { boxes: 3, swaps: 5, duration: 1210 },
-  { boxes: 4, swaps: 5, duration: 1090 },
-  { boxes: 4, swaps: 7, duration: 980 },
-  { boxes: 5, swaps: 8, duration: 880 },
+  { boxes: 3, swaps: 5, duration: 1150 },
+  { boxes: 4, swaps: 5, duration: 950 },
+  { boxes: 4, swaps: 7, duration: 780 },
+  { boxes: 5, swaps: 8, duration: 620 },
 ];
 
 function playAdventHiddenStar(stage, onExit, onComplete) {
