@@ -89,9 +89,6 @@ body{display:grid;place-items:center}
 #app{touch-action:auto;height:100dvh}
 #game,.controls{touch-action:none}
 .circuitGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.stageArt{position:relative}
-.stageArt canvas{display:block;width:100%}
-.stageArt strong{position:absolute;bottom:0;padding:24px 12px 8px;left:0;right:0;font-size:21px;background:linear-gradient(transparent,#071325)}
 .prizes{text-align:center;font-size:13px;font-weight:750;padding:6px;color:#ceecff}
 .prizes i{display:inline-block;width:15px;height:15px;vertical-align:middle;border:1px solid white;border-radius:50%;margin:0 4px}
 .modelCard,.customizerWrap>*{min-width:0}
@@ -188,7 +185,7 @@ body{display:grid;place-items:center}
 </div>
 
 
-<script src="rush-campaign.js"></script>
+<script src="rush-campaign.js?v=2"></script>
 <script>
 function returnToFasiaVerse(){
   const params=new URLSearchParams(location.search);
@@ -472,7 +469,7 @@ document.getElementById('leftBtn').addEventListener('pointerdown',moveLeft);docu
 
 window.FasiaRushProgress=frProgress;
 
-Promise.all([load('gp1Bg',ASSETS.gp1Bg),load('oldFixed',ASSETS.oldFixed),load('oldBody',ASSETS.oldBody),load('newFixed',ASSETS.newFixed),load('newPrimary',ASSETS.newPrimary),load('newAccent',ASSETS.newAccent),load('offFixed',ASSETS.offFixed),load('offBody',ASSETS.offBody),load('turboFixed',ASSETS.turboFixed),load('turboBody',ASSETS.turboBody),load('epicFixed',ASSETS.epicFixed),load('epicBody',ASSETS.epicBody),load('retroFixed',ASSETS.retroFixed),load('retroBody',ASSETS.retroBody)]).then(()=>{for(const [name,img] of Object.entries(imgs)){
+Promise.all([...stages.map(s=>load(s.id,'../assets/fasiarush/cars/'+s.id+'.webp')),load('gp1Bg',ASSETS.gp1Bg),load('oldFixed',ASSETS.oldFixed),load('oldBody',ASSETS.oldBody),load('newFixed',ASSETS.newFixed),load('newPrimary',ASSETS.newPrimary),load('newAccent',ASSETS.newAccent),load('offFixed',ASSETS.offFixed),load('offBody',ASSETS.offBody),load('turboFixed',ASSETS.turboFixed),load('turboBody',ASSETS.turboBody),load('epicFixed',ASSETS.epicFixed),load('epicBody',ASSETS.epicBody),load('retroFixed',ASSETS.retroFixed),load('retroBody',ASSETS.retroBody)]).then(()=>{for(const [name,img] of Object.entries(imgs)){
  if(/(Fixed|Body|Accent|Primary)$/.test(name))imgs[name]=scaleSprite(img,640)
 }
 ready=true;ensureUnlockedModel();loadSelectedColors();refreshColorControls();buildEnemies();buildPlayer();refreshCircuitCards();refreshModelLocks();renderExtremeLeaderboard();drawStatic();});

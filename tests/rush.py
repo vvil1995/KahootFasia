@@ -17,6 +17,19 @@ with sync_playwright() as pw:
         p.wait_for_function('ready')
 
     visit('fresh')
+    assert js("""stages.every(({id})=>{
+      const render=(p,a)=>stageCar(id,p,a).getContext('2d').getImageData(0,0,512,416).data
+      const base=render('#ffffff','#ffffff')
+      const body=render('#111827','#ffffff')
+      const trim=render('#ffffff','#111827')
+      let main=0,accent=0
+      for(let i=0;i<base.length;i+=4){
+        if(!base[i+3])continue
+        if(base[i]-body[i]>45)main++
+        if(base[i]-trim[i]>45)accent++
+      }
+      return main>500 && accent>500
+    })""")
     js("showCircuitSelect();selectCircuit(6);selectModel('crown')")
     assert js("currentCircuit===1 && selectedModel==='classic'")
     js("localStorage.setItem('fr_completed_gp','5')")
@@ -45,6 +58,7 @@ with sync_playwright() as pw:
     # Hold a safe lane until the last cone clears. Use the actual movement and collision code.
     for n in range(6, 11):
         js(f'showCircuitSelect();selectCircuit({n});resetRace();running=true')
+        p.wait_for_function(f'!!imgs.gp{n}Bg')
         assert js('''()=>{
           for(let i=0;running && i<12000;i++){
             const threats=cars.filter(c=>c.pass?c.z>.79:c.z<1.035)
