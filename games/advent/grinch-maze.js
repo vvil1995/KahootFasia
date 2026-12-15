@@ -4,11 +4,11 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
   const root = "assets/advent/day-15/";
   const paths = {
     player: root + "grinch.webp", wall: root + "mur.webp", floor: root + "neu.webp",
-    cane: "assets/advent/day-3/decoracions/basto_caramel.webp",
+    cane: root + "caramel.webp", magic: root + "magia.webp", snowDetail: root + "detall-neu.webp",
   };
   paths.elf0 = "assets/advent/day-10/gat-elf.webp";
   paths.elf1 = root + "panda-elf.webp";
-  ["vermell", "blau", "verd"].forEach((color, i) => { paths["gift" + i] = "assets/advent/day-11/regal-" + color + ".webp"; });
+  ["vermell", "blau", "verd"].forEach((color, i) => { paths["gift" + i] = root + "regal-" + color + ".webp"; });
   stage.innerHTML = `
     <header class="advent-tree-header"><button class="btn secondary" data-back>← Calendari</button>
     <h2>El Grinch contra el Nadal</h2><button class="btn secondary" data-sound aria-pressed="false">Silencia el so</button>
@@ -28,6 +28,7 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
   const images = {}, tile = 56, background = document.createElement("canvas");
   const events = new AbortController();
   let level = 0, maze, phase, frame, last, audio, muted = false, disposed = false;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function enableAudio() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!muted && Audio) {
@@ -64,7 +65,11 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
     const bg = background.getContext("2d");
     maze.rows.forEach((row,y) => [...row].forEach((c,x) => {
       bg.drawImage(c === "#" ? images.wall : images.floor, x*tile,y*tile,tile,tile);
-      if (c === "#") { bg.strokeStyle="#315b7f"; bg.strokeRect(x*tile+.5,y*tile+.5,tile-1,tile-1); }
+      if (c === " " && (x*7+y*13)%6 === 0) {
+        bg.globalAlpha = .68;
+        bg.drawImage(images.snowDetail,x*tile+8,y*tile+8,tile-16,tile-16);
+        bg.globalAlpha = 1;
+      }
     }));
     resume();
   }
@@ -92,13 +97,15 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
     state.elves.forEach((elf,i) => {
       if (elf.captured && elf.wait > 0) return;
       const {x,y} = maze.position(elf);
+      ctx.globalAlpha = power > 0 ? .64 : 1;
       sprite(images["elf"+(i % 2)],x,y,.98);
+      ctx.globalAlpha = 1;
     });
     const {x,y} = maze.position(state.player);
     if (power > 0) {
-      ctx.beginPath(); ctx.arc((x+.5)*tile,(y+.5)*tile,.49*tile,0,2*Math.PI);
-      ctx.fillStyle="#fff5a780"; ctx.fill();
-      ctx.strokeStyle=power<=1.5?"#b64034":"#ffda48"; ctx.lineWidth=4; ctx.stroke();
+      ctx.globalAlpha = power <= 1.5 && !reducedMotion.matches ? .48+.52*Math.abs(Math.sin(power*13)) : 1;
+      sprite(images.magic,x,y,1.42);
+      ctx.globalAlpha = 1;
     }
     sprite(images.player,x,y,1);
     const set = (selector,text) => { const el=find(selector); if (el.textContent!==text) el.textContent=text; };
@@ -140,6 +147,7 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
   window.addEventListener("keydown",event=>{
     const dir=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(event.key);
     if(phase==="playing" && dir>=0) { event.preventDefault(); maze.steer(dir); }
+    if(event.key==="Escape" && phase==="playing") { event.preventDefault(); pauseGame(); }
   },{signal:events.signal});
   for (const btn of stage.querySelectorAll("[data-dir]")) {
     const steer = () => { if (phase === "playing") maze.steer(Number(btn.dataset.dir)); };
