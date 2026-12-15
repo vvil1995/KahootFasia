@@ -6,7 +6,8 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
     player: root + "grinch.webp", wall: root + "mur.webp", floor: root + "neu.webp",
     cane: "assets/advent/day-3/decoracions/basto_caramel.webp",
   };
-  ["vermell", "blau", "lila"].forEach((color, i) => { paths["elf" + i] = root + "elf-" + color + ".webp"; });
+  paths.elf0 = "assets/advent/day-10/gat-elf.webp";
+  paths.elf1 = root + "panda-elf.webp";
   ["vermell", "blau", "verd"].forEach((color, i) => { paths["gift" + i] = "assets/advent/day-11/regal-" + color + ".webp"; });
   stage.innerHTML = `
     <header class="advent-tree-header"><button class="btn secondary" data-back>← Calendari</button>
@@ -14,7 +15,7 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
     <button class="btn" data-pause disabled>Pausa</button></header>
     <section class="grinch-card"><img class="grinch-cover" src="${root}portada.webp" alt="L’Os Polar Grinch s’amaga dels elfs entre els murs de neu.">
       <h3></h3><p data-message></p><div class="grinch-guide">
-      <span><img src="${paths.gift0}" alt="">Recull els regals</span><span><img src="${paths.elf0}" alt="">Esquiva els elfs</span>
+      <span><img src="${paths.gift0}" alt="">Recull els regals</span><span><img src="${paths.elf0}" alt=""><img src="${paths.elf1}" alt="">Esquiva el Gat Elf i el Panda Elf</span>
       <span><img src="${paths.cane}" alt="">5 segons de màgia</span>
       <p>Mou-te amb les fletxes del teclat o toca les fletxes de la pantalla.</p></div><button class="btn" data-action></button></section>
     <section class="grinch-play" hidden><div class="grinch-hud"><strong data-level></strong><span data-gifts></span><span data-lives role="img"></span>
@@ -91,7 +92,7 @@ function playAdventGrinchMaze(stage, onExit, onComplete) {
     state.elves.forEach((elf,i) => {
       if (elf.captured && elf.wait > 0) return;
       const {x,y} = maze.position(elf);
-      sprite(images["elf"+i],x,y,.98);
+      sprite(images["elf"+(i % 2)],x,y,.98);
     });
     const {x,y} = maze.position(state.player);
     if (power > 0) {
