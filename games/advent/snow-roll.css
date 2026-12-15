@@ -1,0 +1,16 @@
+#adventRoll { box-sizing:border-box; width:min(1080px,100%); margin:auto; padding:10px clamp(6px,2vw,20px); color:#fff4df; }
+#adventRoll [hidden] {display:none}
+.roll-card {max-width:680px;margin:12px auto;padding:16px;text-align:center;background:#13382e;border:1px solid #e7c36a;border-radius:16px}
+.roll-card>img {width:100%;border-radius:10px}
+.roll-guide {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;margin:10px}
+.roll-guide img {width:46px;height:40px;object-fit:contain;vertical-align:middle}
+.roll-hud,.roll-buttons {display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:6px 12px;margin:8px auto}
+.roll-hud {background:#12372d;border:1px solid #dec072;padding:8px;border-radius:12px}
+.roll-hud progress {width:clamp(54px,9vw,100px);accent-color:#e7c36a}
+.roll-hud [data-lives] {color:#ffa5b4}
+.roll-stage {position:relative;max-width:960px;margin:auto}
+.roll-stage canvas {display:block;width:100%;max-height:58vh;aspect-ratio:2/1;border-radius:14px;background:#dce8f4}
+.roll-buttons {justify-content:center}
+.roll-buttons button {min-width:100px;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none}
+#adventRoll [data-status] {text-align:center;min-height:1.4em;margin:4px}
+@media(max-width:600px){.roll-stage canvas{aspect-ratio:1.25}.roll-hud{font-size:.92em}}

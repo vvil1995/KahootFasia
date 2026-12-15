@@ -19,7 +19,7 @@ const fasiaAdventDays = [
     reward: { id: "panda_elf_nadal", name: "Panda Elf de Nadal", character: "panda", image: "assets/avatars/exclusius/panda_elf_nadal.webp" } },
   { day: 15, position: [25, 63, 42, 15], game: "grinchMaze",
     reward: { id: "os_polar_grinch", name: "Os Polar Grinch", character: "os_polar", image: "assets/avatars/exclusius/os_polar_grinch.webp" } },
-  { day: 16, position: [76, 45, 21, 14],
+  { day: 16, position: [76, 45, 21, 14], game: "snowRoll",
     reward: { id: "pingui_ninot_neu", name: "Pingüí Ninot de Neu", character: "pingui", image: "assets/avatars/exclusius/pingui_ninot_neu.webp" } },
   { day: 17, position: [3, 45, 32, 15] },
   { day: 18, position: [37, 45, 37, 15] },
