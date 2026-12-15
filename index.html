@@ -4120,6 +4120,16 @@ button.profile-collection-card{cursor:pointer}
   <div id="challengesGrid" class="challenges-grid"></div>
 </div></section>
 
+<div id="avatars2News" class="challenge-reward-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="avatars2Title">
+  <div class="challenge-reward-modal">
+    <h2 id="avatars2Title">AVATARS 2.0 — 45 NOUS PERSONATGES!</h2>
+    <p>Hey, teniu nous avatars i skins a la tenda!</p>
+    <p>Heu tingut les idees, heu escollit els animals i les disfresses, i ara ja són aquí!</p>
+    <p>Descobriu els 45 nous avatars del Fàsia Verse. Tots disponibles a la botiga per només 30 monedes cadascun.</p>
+    <button id="avatars2View" class="btn" type="button">Veure els nous avatars</button>
+    <button id="avatars2Close" class="btn secondary" type="button">Tancar</button>
+  </div>
+</div>
 <div id="adventNewsOverlay" class="challenge-reward-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="adventNewsTitle">
   <div class="challenge-reward-modal">
     <h2 id="adventNewsTitle">🎄 EL NADAL HA ARRIBAT A FÀSIA VERSE!</h2>
@@ -4401,6 +4411,7 @@ button.profile-collection-card{cursor:pointer}
     </div>
   </div>
   <div id="shopPersistenceWarning" class="card shop-warning hidden" style="margin-top:14px"></div>
+  <button id="avatars2Browse" type="button" class="btn secondary">Veure els nous avatars</button>
   <div id="charactersGrid" class="characters-grid" style="margin-top:18px"></div>
 </div></section>
 
@@ -5443,6 +5454,18 @@ function dismissFasiaFlipNews(){
 }
 function maybeShowFvNews(){
   if(!currentProfile?.id)return;
+  const overlay=$("#avatars2News");
+  if(!overlay.classList.contains("hidden"))return;
+  const seenKey="fv_avatars2_seen_"+currentProfile.id;
+  if(currentProfile.role==="student" && !localStorage.getItem(seenKey) && !currentProfile.challenge_state?.avatars2NewsSeen){
+    overlay.classList.remove("hidden");
+    $("#avatars2View").focus();
+    localStorage.setItem(seenKey,"1");
+    const state=challengeState();
+    state.avatars2NewsSeen=true;
+    saveChallengeState(state);
+    return;
+  }
   if(maybeShowBubbleExpansionNews())return;
   if(maybeShowFasiaFlipNews())return;
   if(fasiaAdventIsDecember() && localStorage.getItem(adventNewsKey())!=="1"){
@@ -5470,7 +5493,7 @@ async function enterProfileWithChallengeRewards(){
   setTimeout(()=>{maybeShowFvNews();if($("#fvNewsOverlay")?.classList.contains("hidden")&&$("#hulkdokuNewsOverlay")?.classList.contains("hidden")&&$("#bubbleNewsOverlay")?.classList.contains("hidden"))showNextChallengeReward()},120);
 }
 async function showNextChallengeReward(){
-  if (["adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay"]
+  if (["avatars2News","adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay"]
     .some(id => !document.getElementById(id)?.classList.contains("hidden"))) return;
   if(!currentProfile?.id)return;const state=challengeState();if(!state.pending?.length)return;const item=state.pending[0],ov=$("#challengeRewardOverlay");if(!ov)return;
   $("#challengeRewardIcon").textContent=item.icon||"🎉";$("#challengeRewardKicker").textContent=item.kind==="puzzle"?"🧩 PUZLE COMPLETAT!":"🎯 DESAFIAMENT COMPLETAT!";$("#challengeRewardTitle").textContent=item.title||"RECOMPENSA!";$("#challengeRewardText").textContent=item.text||"";const ri=$("#challengeRewardImage");if(ri){const route=item.image||challengeRewardAsset(item.rewardId);if(route){ri.src=route;ri.classList.remove("hidden")}else{ri.removeAttribute("src");ri.classList.add("hidden")}}const sp=$("#challengeRewardSpecial");if(item.special){sp.textContent=item.special;sp.classList.remove("hidden")}else{sp.classList.add("hidden");sp.textContent=""}ov.classList.remove("hidden");
@@ -5479,6 +5502,23 @@ async function dismissChallengeReward(){
   const state=challengeState();if(state.pending?.length)state.pending.shift();await saveChallengeState(state);$("#challengeRewardOverlay").classList.add("hidden");if(state.pending?.length)setTimeout(showNextChallengeReward,100);else{try{await refreshCurrentProfile();renderProfileHeroVisuals();renderEquippedProfileTitle()}catch(e){}}
 }
 document.addEventListener("DOMContentLoaded",()=>{
+  const avatars2News=$("#avatars2News");
+  $("#avatars2Browse").onclick=()=>openCharacterDetail(avatars2Collection.id);
+  $("#avatars2View").onclick=()=>{
+    avatars2News.classList.add("hidden");
+    openCharacterDetail(avatars2Collection.id);
+  };
+  $("#avatars2Close").onclick=()=>{
+    avatars2News.classList.add("hidden");
+    showNextChallengeReward();
+  };
+  avatars2News.onkeydown=e=>{
+    if(e.key==="Escape")$("#avatars2Close").click();
+    if(e.key==="Tab"){
+      e.preventDefault();
+      (document.activeElement===$("#avatars2View")?$("#avatars2Close"):$("#avatars2View")).focus();
+    }
+  };
   $("#backChallengesProfile")?.addEventListener("click",()=>enterProfileWithChallengeRewards());
   $$(".challenge-tab").forEach(b=>b.addEventListener("click",()=>{$$(".challenge-tab").forEach(x=>x.classList.toggle("active",x===b));activeChallengeArea=b.dataset.challengeArea;renderChallenges()}));
   $("#challengeRewardContinue")?.addEventListener("click",dismissChallengeReward);
@@ -5957,6 +5997,42 @@ for (const { reward } of fasiaAdventDays) {
   character.skins.push({ id: reward.id, name: reward.name.toUpperCase(), price: 0,
     available: true, exclusiveChallenge: true, adventExclusive: true, image: reward.image, cropIndex: null });
 }
+const avatars2Families = [
+  ["aguila", "Àguila", "🦅", [["aguila_rei", "ÀGUILA REI"], ["aguila_batman", "ÀGUILA BATMAN"], ["aguila_corbata_groga", "ÀGUILA CORBATA GROGA"]]],
+  ["pingui", "Pingüí", "🐧", [["pingui_japones", "PINGÜÍ JAPONÈS"]]],
+  ["mamut", "Mamut", "🦣", [["mamut_egipci", "MAMUT EGIPCI"], ["mamut_medieval", "MAMUT MEDIEVAL"], ["mamut_roma", "MAMUT ROMÀ"]]],
+  ["medusa", "Medusa", "🪼", [["medusa_princesa", "MEDUSA PRINCESA"]]],
+  ["gat", "Gat", "🐱", [["gat_amb_botes", "GAT AMB BOTES"]]],
+  ["border_collie", "Border collie", "🐕", [["border_collie_nadal", "BORDER COLLIE NADAL"], ["border_collie_londres", "BORDER COLLIE LONDRES"], ["border_collie_pastor", "BORDER COLLIE PASTOR"]]],
+  ["tuca", "Tucà", "🐦", [["tuca_spiderman", "TUCÀ SPIDER-MAN"], ["tuca_houdini", "TUCÀ HOUDINI"]]],
+  ["panda", "Panda", "🐼", [["panda_kung_fu", "PANDA KUNG FU"], ["panda_nado", "PANDA NADÓ"]]],
+  ["conill", "Conill", "🐰", [["conill_mag", "CONILL MAG"], ["conill_astronauta", "CONILL ASTRONAUTA"], ["conill_pirata", "CONILL PIRATA"], ["conill_cacadora", "CONILL CACADORA"]]],
+  ["pantera", "Pantera", "🐈‍⬛", [["pantera_minecraft", "PANTERA MINECRAFT"], ["pantera_rosa", "PANTERA ROSA"], ["pantera_detectiu", "PANTERA DETECTIU"], ["pantera_asado_uruguai", "PANTERA ASADO URUGUAIÀ"]]],
+  ["girafa", "Girafa", "🦒", [["girafa_nedadora", "GIRAFA NEDADORA"], ["girafa_basquet", "GIRAFA BÀSQUET"], ["girafa_zumba", "GIRAFA ZUMBA"]]],
+  ["rinoceront", "Rinoceront", "🦏", [["rinoceront_xines", "RINOCERONT XINÈS"]]],
+  ["corgi", "Corgi", "🐶", [["corgi_beisbol", "CORGI BEISBOL"], ["corgi_golf", "CORGI GOLF"], ["corgi_uno", "CORGI UNO"]]],
+  ["serp", "Serp", "🐍", [["serp_flautista", "SERP FLAUTISTA"], ["serp_cuinera", "SERP CUINERA"], ["serp_professora", "SERP PROFESSORA"]]],
+  ["hipopotam", "Hipopòtam", "🦛", [["hipopotam_spa", "HIPOPÒTAM SPA"], ["hipopotam_pallasso", "HIPOPÒTAM PALLASSO"], ["hipopotam_quimic", "HIPOPÒTAM QUÍMIC"]]],
+  ["zebra", "Zebra", "🦓", [["zebra_judoka", "ZEBRA JUDOKA"], ["zebra_roba_quadres", "ZEBRA AMB ROBA DE QUADRES"]]],
+  ["gorilla", "Goril·la", "🦍", [["gorilla_nerd", "GORIL·LA NERD"], ["gorilla_snitch", "GORIL·LA SNITCH"]]],
+  ["elefant", "Elefant", "🐘", [["elefant_houdini", "ELEFANT HOUDINI"]]],
+  ["tigre", "Tigre", "🐯", [["tigre_pizzer", "TIGRE PIZZER"], ["tigre_mercadona", "TIGRE MERCADONA"], ["tigre_seguretat", "TIGRE SEGURETAT"]]],
+];
+const avatars2Collection = {id:"avatars2_collection", name:"AVATARS 2.0", skins:[]};
+for (const [familyId, name, emoji, variants] of avatars2Families) {
+  let family = SHOP_CONFIG.characters.find(c => c.id === familyId);
+  if (!family) {
+    family = {id:familyId, name:name.toUpperCase(), emoji, skins:[]};
+    SHOP_CONFIG.characters.push(family);
+  }
+  // Families with shop variants are no longer exclusive-only.
+  family.exclusive = false;
+  for (const [id, label] of variants) {
+    const skin = {id, name:label, price:30, available:true, image:`assets/avatars/avatars-2/${id}.webp`};
+    family.skins.push(skin);
+    avatars2Collection.skins.push(skin);
+  }
+}
 const FREE_SKIN_IDS=new Set(
   SHOP_CONFIG.characters.flatMap(c=>c.skins.filter(s=>s.free).map(s=>s.id))
 );
@@ -5969,6 +6045,7 @@ function allShopSkins(){
   return SHOP_CONFIG.characters.flatMap(c=>c.skins.map(s=>({...s,characterId:c.id,characterName:c.name,emoji:c.emoji})));
 }
 function findShopCharacter(idOrName){
+  if(idOrName===avatars2Collection.id)return avatars2Collection;
   return SHOP_CONFIG.characters.find(c=>c.id===idOrName||c.name===idOrName)||null;
 }
 function findShopSkin(skinId){
@@ -6335,7 +6412,7 @@ function openCharacterDetail(characterId){
   activeShopCharacterId=characterId;
   const c=findShopCharacter(characterId);if(!c)return;
   $("#characterDetailTitle").textContent=c.name;
-  $("#characterDetailSubtitle").textContent=isCharacterUnlocked(c)?"LA TEVA COL·LECCIÓ I SKINS DISPONIBLES":"COMPRA UNA SKIN PER DESBLOQUEJAR L'ANIMAL";
+  $("#characterDetailSubtitle").textContent=c===avatars2Collection?"45 SKINS · 30 MONEDES CADASCUNA":isCharacterUnlocked(c)?"LA TEVA COL·LECCIÓ I SKINS DISPONIBLES":"COMPRA UNA SKIN PER DESBLOQUEJAR L'ANIMAL";
   setShopCoins();
   renderCharacterSkins(c);
   show("characterDetail");
