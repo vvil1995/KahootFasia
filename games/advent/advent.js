@@ -9,7 +9,7 @@
   const challenge = $("#adventChallenge");
   const rewardImage = $("#adventReward");
   const welcome = "Benvingut a Fàsia Advent! Durant aquests 13 dies hauràs de superar reptes nadalencs per aconseguir regals exclusius. Ajuda els animals de Fàsia Verse i gaudeix de la màgia del Nadal!";
-  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle, delivery: startDelivery, hiddenStar: startHiddenStar, grinchMaze: startGrinchMaze, snowRoll: startSnowRoll };
+  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle, delivery: startDelivery, hiddenStar: startHiddenStar, grinchMaze: startGrinchMaze, snowRoll: startSnowRoll, talentShow: startTalent };
   const catchStage = $("#adventCatch");
   const treeStage = $("#adventTree");
   const lightsStage = $("#adventLights");
@@ -32,7 +32,7 @@
       stopActivity();
       stopActivity = null;
     }
-    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage, deliveryStage, starStage, grinchStage, rollStage]) {
+    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage, deliveryStage, starStage, grinchStage, rollStage, $("#adventTalent")]) {
       element.classList.toggle("hidden", element.id !== id);
     }
     window.scrollTo(0, 0);
@@ -92,14 +92,15 @@
       door.className = "advent-door";
       door.dataset.day = day.day;
       const available = fasiaAdventIsOpen(day.day);
-      const completed = available && owns(day);
+      const completed = available && (owns(day) || (day.game === "talentShow" && profile?.challenge_state?.advent2026TalentShow));
+      const prize = day.reward || day.badge;
       door.dataset.state = completed ? "complete" : available ? "available" : "locked";
       door.textContent = day.day;
-      const status = completed ? `Completat. ${day.reward.name}` : available ? "Disponible" : "Bloquejat";
+      const status = completed ? `Completat. ${prize.name}` : available ? "Disponible" : "Bloquejat";
       door.setAttribute("aria-label", `${day.day} de desembre. ${status}`);
       if (completed) {
         const image = document.createElement("img");
-        image.src = day.reward.image;
+        image.src = prize.image;
         image.alt = "";
         door.append(image);
       }
@@ -204,6 +205,28 @@
     const version = viewVersion;
     stopActivity = playAdventSnowBattle(snowStage, day.reward, () => persistReward(day, version),
       openCalendar, () => startSnowBattle(day));
+  }
+
+  function startTalent(day) {
+    switchView("adventTalent");
+    stopActivity = playTalentShow($("#adventTalent"), openCalendar, () => saveTalent(day));
+  }
+
+  async function saveTalent(day) {
+    showPanel("Botó daurat!", "Estem desant el resultat…");
+    const version = viewVersion;
+    try {
+      const row = await updateProfile("challenge_state", state => state?.advent2026TalentShow
+        ? state : { ...state, advent2026TalentShow: true });
+      if (version !== viewVersion) return;
+      profile = row;
+      currentProfile.challenge_state = row.challenge_state;
+      showPanel("Repte completat!", "Tens molt de talent! Has aconseguit el botó daurat de Fàsia Talent Show!",
+        "Torna a jugar", () => startTalent(day), day.badge);
+    } catch {
+      if (version === viewVersion) showPanel("Botó daurat!", "Encara no s’ha pogut desar el resultat.",
+        "Torna a desar-lo", () => saveTalent(day));
+    }
   }
 
   function startSnowRoll(day) {

@@ -1,0 +1,36 @@
+#adventTalent {width:min(1080px,100%);margin:auto;color:#fff4df;font-family:system-ui,sans-serif}
+#adventTalent * {box-sizing:border-box}
+#adventTalent button {cursor:pointer;font:inherit;font-weight:700;color:#fff4df;background:#173e35;border:1px solid #e7c36a;border-radius:12px;padding:.65em 1em;touch-action:manipulation}
+#adventTalent button:focus-visible {outline:3px solid white;outline-offset:2px}
+.ts-head {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px}
+.ts-scene {padding:clamp(10px,4vw,48px);background:#34101c url("../../assets/advent/day-17/stage.webp") center/cover;border-radius:18px}
+.ts-card {position:relative;overflow:hidden;text-align:center;margin:auto;max-width:730px;padding:clamp(12px,2.4vw,28px);border:1px solid #caac68;border-radius:16px;background:linear-gradient(155deg,#290f24f5,#0b1928ed);box-shadow:0 12px 40px #0009}
+.ts-card h2 {color:#ffd981;margin:.4em 0;font-size:clamp(20px,3vw,34px)}
+.ts-card p {margin:.75em 0;line-height:1.45}
+.ts-cover {display:block;width:100%;max-height:34vh;object-fit:contain;margin:0 auto 8px}
+.ts-star {width:34px;height:34px;object-fit:contain;opacity:.3;filter:grayscale(1)}
+.ts-star.won {opacity:1;filter:drop-shadow(0 0 6px #ea3)}
+.ts-lanes,.ts-avatars {display:flex;justify-content:center;gap:clamp(3px,1vw,12px)}
+#adventTalent .ts-lane {width:30%;height:clamp(210px,42vh,360px);padding:0;position:relative;overflow:hidden;background:linear-gradient(180deg,#131524,var(--lane));--lane:#9d2841}
+#adventTalent .ts-lane:nth-child(2){--lane:#14634c}
+#adventTalent .ts-lane:nth-child(3){--lane:#254a90}
+.ts-lane span {position:absolute;top:80%;left:0;right:0;transform:translateY(-50%);border-block:2px solid white;background:#0006;font-size:24px}
+.ts-lane i {position:absolute;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;color:white;background:#181525;border:1px solid #e7c36a;border-radius:12px;padding:2px 6px;font-style:normal}
+.ts-lane i[hidden]{display:none}
+.ts-lane img {width:24px;height:32px;object-fit:contain}
+.ts-avatars {min-height:100px;align-items:center}
+#adventTalent .ts-avatars>* {min-width:0;flex:1;padding:2px;border-radius:8px}
+.ts-avatars img {display:block;width:100%;aspect-ratio:2/3;object-fit:contain}
+#adventTalent .ts-avatars .ts-correct {outline:3px solid #aff199}
+.ts-meter {position:relative;margin:52px 7px 25px;height:44px;background:linear-gradient(to right,#a62b40 0 18%,#eac04e 18% 82%,#a62b40 82%);border-radius:8px;border:2px solid #fff4df}
+.ts-meter span {display:block;margin:auto;width:var(--green);height:100%;background:#167345;border-inline:2px solid white}
+.ts-meter i {position:absolute;top:-30px;transform:translateX(-50%);color:white;font-style:normal;font-size:26px;line-height:30px}
+.ts-host {display:block;margin:auto;height:min(38vh,300px)}
+.ts-buzzer img {width:98px;height:65px;object-fit:contain}
+.ts-confetti {pointer-events:none;position:absolute;top:-18px;width:7px;height:14px;background:#ffcf55;animation:ts-fall 2.4s ease-in infinite}
+.ts-party .ts-card {background:radial-gradient(ellipse at top,#83542c,#241328 72%)}
+@keyframes ts-fall {to {top:105%;transform:rotate(320deg)}}
+@media(prefers-reduced-motion:reduce){.ts-confetti{animation:none}}
+.ts-guide {display:flex;align-items:center;justify-content:center;gap:12px;margin:12px auto;color:#ffdc91;font-size:24px}
+.ts-guide img {height:42px;width:42px;object-fit:contain}
+.ts-example-meter {height:16px;width:95px;border:1px solid white;border-radius:4px;background:linear-gradient(to right,#a62b40,#eac04e 34%,#167345 34% 66%,#eac04e 66%,#a62b40)}

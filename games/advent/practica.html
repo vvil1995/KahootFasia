@@ -1,0 +1,13 @@
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../../"><title>Pràctica · Fàsia Advent</title>
+<link rel="stylesheet" href="games/advent/talent-show.css"><link rel="stylesheet" href="games/advent/snow-roll.css"><style>body{margin:0;background:#101c23;color:#fff4df;font:16px system-ui}nav{text-align:center;padding:12px}a{color:#ffdc91}.btn{padding:.75em;border-radius:10px;font:inherit;cursor:pointer}.advent-tree-header{display:flex;align-items:center;justify-content:center;gap:.5em;flex-wrap:wrap}</style></head>
+<body><nav>Pràctica sense desar premis · <a href="games/advent/practica.html?dia=16">Dia 16</a> · <a href="games/advent/practica.html?dia=17">Dia 17</a></nav><main></main>
+<script src="games/advent/snow-roll-model.js"></script><script src="games/advent/snow-roll.js"></script><script src="games/advent/talent-show.js"></script>
+<script>
+const roll = new URLSearchParams(location.search).get("dia")==="16";
+const stage=document.querySelector("main");stage.id=roll?"adventRoll":"adventTalent";
+const stop=(roll?playAdventSnowRoll:playTalentShow)(stage,()=>location.assign("index.html"),()=>{
+ stop();
+ const again=document.createElement("a");again.href=location.href;again.textContent="Torna a jugar";
+ stage.textContent="Pràctica completada! ";stage.append(again);
+});
+</script></body></html>
