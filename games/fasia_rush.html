@@ -185,7 +185,7 @@ body{display:grid;place-items:center}
 </div>
 
 
-<script src="rush-campaign.js?v=2"></script>
+<script src="rush-campaign.js?v=3"></script>
 <script>
 function returnToFasiaVerse(){
   const params=new URLSearchParams(location.search);
@@ -283,7 +283,7 @@ addEventListener('resize',resize);resize();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 installStages()
 function roadY(z){return lerp(H*.36,H*1.08,Math.pow(z,1.45))}
-function roadHalfWidth(z){return lerp(W*.085,W*.42,Math.pow(z,1.2))}
+function roadHalfWidth(z){if(activeStage()?.gp===10)return W*(.034+.386*Math.pow(z,1.45));return lerp(W*.085,W*.42,Math.pow(z,1.2))}
 function laneX(l,z){return centerAt(z)+[-.58,0,.58][l]*roadHalfWidth(z)}
 function hexRgb(h){h=h.slice(1);return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function tintMask(img,color){
@@ -469,7 +469,7 @@ document.getElementById('leftBtn').addEventListener('pointerdown',moveLeft);docu
 
 window.FasiaRushProgress=frProgress;
 
-Promise.all([...stages.map(s=>load(s.id,'../assets/fasiarush/cars/'+s.id+'.webp')),load('gp1Bg',ASSETS.gp1Bg),load('oldFixed',ASSETS.oldFixed),load('oldBody',ASSETS.oldBody),load('newFixed',ASSETS.newFixed),load('newPrimary',ASSETS.newPrimary),load('newAccent',ASSETS.newAccent),load('offFixed',ASSETS.offFixed),load('offBody',ASSETS.offBody),load('turboFixed',ASSETS.turboFixed),load('turboBody',ASSETS.turboBody),load('epicFixed',ASSETS.epicFixed),load('epicBody',ASSETS.epicBody),load('retroFixed',ASSETS.retroFixed),load('retroBody',ASSETS.retroBody)]).then(()=>{for(const [name,img] of Object.entries(imgs)){
+Promise.all([load('cone','../assets/fasiarush/cone.webp'),load('barrier','../assets/fasiarush/barrier.webp'),...stages.map(s=>load(s.id,'../assets/fasiarush/cars/'+s.id+'.webp')),load('gp1Bg',ASSETS.gp1Bg),load('oldFixed',ASSETS.oldFixed),load('oldBody',ASSETS.oldBody),load('newFixed',ASSETS.newFixed),load('newPrimary',ASSETS.newPrimary),load('newAccent',ASSETS.newAccent),load('offFixed',ASSETS.offFixed),load('offBody',ASSETS.offBody),load('turboFixed',ASSETS.turboFixed),load('turboBody',ASSETS.turboBody),load('epicFixed',ASSETS.epicFixed),load('epicBody',ASSETS.epicBody),load('retroFixed',ASSETS.retroFixed),load('retroBody',ASSETS.retroBody)]).then(()=>{for(const [name,img] of Object.entries(imgs)){
  if(/(Fixed|Body|Accent|Primary)$/.test(name))imgs[name]=scaleSprite(img,640)
 }
 ready=true;ensureUnlockedModel();loadSelectedColors();refreshColorControls();buildEnemies();buildPlayer();refreshCircuitCards();refreshModelLocks();renderExtremeLeaderboard();drawStatic();});

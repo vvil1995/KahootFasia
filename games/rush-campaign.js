@@ -1,12 +1,12 @@
-// GP, circuit, vehicle, garage name, paint, paint name, spectators, sky and terrain
+// GP, circuit, vehicle, garage name, paint, paint name, sky and terrain
 const stages = [
- [6,'Bosc Fasia','rally','Rally Roure','#adff47','Llima','hulk fox','#168fa9','#fff8ae','#30935a'],
- [7,'Fasia City','ion','Ió GT','#ff44ce','Plasma','zebra golden','#161045','#f77fbb','#302860'],
- [8,'Desert Rush','dune','Duna 4×4','#ff9045','Coure','lion elephant','#309dde','#ffe4af','#ed9843'],
- [9,'Crystal Night','luna','Luna XR','#79fffa','Aurora','owl shark','#080829','#654bce','#155099'],
- [10,'Gran Premi Fasia Verse','crown','Corona Astral','#ffda75','Or astral','hulk golden lion fox','#349fff','#fffabc','#149da7']
-].map(([gp,name,id,title,paint,finish,fans,sky,haze,ground]) =>
- ({gp,name,id,title,paint,finish,fans:fans.split(' '),sky,haze,ground,target:15000}))
+ [6,'Bosc Fasia','rally','Rally Roure','#adff47','Llima','#168fa9','#fff8ae','#30935a'],
+ [7,'Fasia City','ion','Ió GT','#ff44ce','Plasma','#161045','#f77fbb','#302860'],
+ [8,'Desert Rush','dune','Duna 4×4','#ff9045','Coure','#309dde','#ffe4af','#ed9843'],
+ [9,'Crystal Night','luna','Luna XR','#79fffa','Aurora','#080829','#654bce','#155099'],
+ [10,'Gran Premi Fasia Verse','crown','Corona Astral','#ffda75','Or astral','#349fff','#fffabc','#149da7']
+].map(([gp,name,id,title,paint,finish,sky,haze,ground]) =>
+ ({gp,name,id,title,paint,finish,sky,haze,ground,target:15000}))
 const activeStage=()=>gameMode==='gp' && stages[currentCircuit-6]
 function installStages(){
  for(const s of stages){
@@ -26,14 +26,11 @@ function installStages(){
  }
 }
 function preloadCircuit(){
- const s=activeStage()
  const ids=gameMode==='extreme'?[1,2,3,4,5]:[currentCircuit]
  for(const n of ids){
   const key='gp'+n+'Bg'
   if(!imgs[key])load(key,ASSETS[key]).catch(()=>{})
  }
- if(s)for(const fan of s.fans)if(!imgs[fan])
-  load(fan,'../assets/fasiaprisma/character-'+fan+'.webp').catch(()=>{})
 }
 function paintChoices(){
  return accentPalette.concat(stages.filter(s=>secondaryUnlocked[s.id]).map(s=>s.paint))
@@ -114,7 +111,7 @@ function stageCar(id,p,a){
 // Curvature fades out before the collision zone so lateral physics stay unchanged.
 function centerAt(z){
  const s=activeStage()
- if(!s||z>=.78)return W/2
+ if(!s||s.gp===10||z>=.78)return W/2
  const distance=[430,650,300,510,350][s.gp-6]
  return W*(.5+.032*Math.sin(score/distance)*Math.sin(Math.PI*z/.78)**2)
 }
@@ -129,6 +126,7 @@ function stageRoad(s){
  if(s.gp!==10)g.lineTo(W/2,H*.31)
  g.closePath()
  g.fillStyle=fade(g,H*.36,H*.68,tone+"bb",tone+"bb",tone+"cc",tone+"df")
+ if(s.gp===10)g.fillStyle=fade(g,H*.36,H*.64,'#05145300','#04113e88')
  g.fill()
  roadDetails(s)
  for(const lane of [-.29,.29])for(let j=0;j<9;j++){
@@ -144,8 +142,8 @@ function drawPanorama(g,bg,s){
  const portrait=clamp((1.55-W/H)/1.1,0,1)
  const w=W*(1+.53*portrait),x=(W-w)/2
  const horizon=[.30,.32,.26,.30,.425][s.gp-6]
- const h=H*(1-.46*portrait)
- const y=Math.max(0,H*(s.gp===10?.35:.31)-h*horizon)
+ const h=H*(1-.46*portrait)*(s.gp===10?.84:1)
+ const y=Math.max(0,H*(s.gp===10?.36:.31)-h*horizon)
  const split=.69
  const cut=bg.height*split
  const bottom=y+h*split
@@ -154,7 +152,7 @@ function drawPanorama(g,bg,s){
   g.fillRect(0,0,W,y+1)
  }
  g.drawImage(bg,0,0,bg.width,cut,x,y,w,h*split+1)
- g.drawImage(bg,0,cut,bg.width,bg.height-cut,x,bottom,w,H-bottom)
+ g.drawImage(bg,0,cut,bg.width,bg.height*(s.gp===10?.775:1)-cut,x,bottom,w,H-bottom)
  if(y>0){
   const depth=h*.13
   g.fillStyle=fade(g,y,depth,s.sky,s.sky+'00')
@@ -173,42 +171,12 @@ function scenery(s){
   g.fillRect(0,0,W,H)
   g.restore()
  }
- const tunnel=n===7&&t%0.32>.215
- if(tunnel){
-  g.fillStyle='#090929bb';g.fillRect(0,0,W,H)
-  const roof=H*.28
-  polygon(g,fade(g,0,roof,'#080e28','#381358'),0,0,W,0,W*.6,roof,W*.4,roof)
-  for(const side of [-1,1]){
-   const x=W*(.5+side*.1),end=W*(.5+side*.5)
-   polygon(g,'#3fefff',x,roof,end,0,end-side*W*.03,0,x-side*W*.006,roof)
-  }
-  for(let i=0;i<7;i++){
-   const z=((i+score/20%1)/7)**2
-   g.fillStyle=i%2?'#fb41cf':'#f9d5ff'
-   g.fillRect(W*(.46-z*.18),roof*(1-z),W*(.08+z*.36),1+z*H*.012)
-  }
- }
- for(let j=0;j<12;j++){
-  const z=1-(j+1-(score/26%1))/12,y=roadY(z),b=roadHalfWidth(z)
-  if((tunnel&&j%3===0)||(n===7&&j===10)){
-   const h=tunnel?y-H*(.28-z*.32):Math.min(b*.85,H*.32+z*H*.3)
-   g.strokeStyle=tunnel?'#533baa':'#19214a';g.lineWidth=b*.1
-   g.beginPath();g.moveTo(centerAt(z)-b*1.12,y);g.lineTo(centerAt(z)-b*1.12,y-h);g.lineTo(centerAt(z)+b*1.12,y-h);g.lineTo(centerAt(z)+b*1.12,y);g.stroke()
-   g.strokeStyle='#88fffa';g.lineWidth=b*.015;g.stroke()
-   continue
-  }
- }
- // A pair of visiting Fasia mascots cheer alongside the illustrated crowd.
- if(!tunnel){
-  const phase=score/620
-  const z=phase%1
-  const size=Math.min(W*.135,H*.21)*z
-  for(const side of [-1,1]){
-   const fan=imgs[s.fans[(Math.floor(phase)+(side+1)/2)%s.fans.length]]
-   if(!fan)continue
-   const x=centerAt(z)+side*(roadHalfWidth(z)+size*.72)
-   g.drawImage(fan,x-size/2,roadY(z)-size*(1+.05*Math.sin(score/9)),size,size)
-  }
+ if(n===7){
+  g.save()
+  g.globalAlpha=clamp(Math.min(t%.32-.215,.32-t%.32)*70,0,1)
+  g.fillStyle=fade(g,0,H,'#0e084caa','#60107355','#08c1ff22')
+  g.fillRect(0,0,W,H)
+  g.restore()
  }
  if(n===9||n===10&&t>.53){
   g.save();g.globalAlpha=n===9?1:clamp((t-.53)*3,0,1)
@@ -229,6 +197,7 @@ function roadDetails(s){
   g.save();g.clip();g.fillRect(0,0,W,H);g.restore()
   polygon(g,'#cbfaff26',playerX-W*.08,H*.91,playerX-W*.16,H*.57,playerX+W*.16,H*.57,playerX+W*.08,H*.91);g.restore()
  }
+ if(n===10)return
  for(const d of [-1,1]){
   for(let j=0;j<24;j++){
    const z=(j+score/24%1)/24,q=z+1/24,x=centerAt(z)+d*roadHalfWidth(z),u=centerAt(q)+d*roadHalfWidth(q)
@@ -286,17 +255,12 @@ function stageVehicle(c,s){
   g.fillText('▲ !',u,H*.72);if(z>1.12)return
  }
  if(c.block){
-  g.save();g.translate(x,y);g.scale(w/100,w/100)
-  if(c.cone){
-   polygon(g,'#ff6300',-23,0,0,-59,23,0)
-   polygon(g,'white',-14,-22,14,-22,9,-35,-9,-35)
-   g.fillStyle='#172238';g.fillRect(-28,-4,56,7)
-  }else{
-   g.fillStyle='#162135';g.fillRect(-50,-37,100,42)
-   g.fillStyle='#fff';g.fillRect(-50,-35,100,25)
-   for(let i=-49;i<42;i+=24)polygon(g,'#ff381f',i,-10,i+12,-10,i+25,-35,i+13,-35)
-  }
-  g.restore();return
+  const img=c.cone?imgs.cone:imgs.barrier
+  const width=w*(c.cone?.48:1.04)
+  const height=width*img.height/img.width
+  oval(g,'#04081c77',x,y,width*.5,width*.065)
+  g.drawImage(img,x-width/2,y-height,width,height)
+  return
  }
  drawCar(c.sprite,x,y,w)
  if(c.offset){
