@@ -4,12 +4,12 @@ function playTalentShow(stage, exit, finish) {
   const art = "assets/advent/day-17/";
   const star = "assets/advent/day-3/decoracions/estrella.webp";
   const names = ["Talent musical", "Talent visual", "Talent de precisió"];
-  const goals = [15, 8, 7], totals = [20, 10, 10];
+  const goals = [15, 7, 7], totals = [20, 10, 10];
   const arrows = ["←","↓","→"], keys = ["ArrowLeft","ArrowDown","ArrowRight"];
   const avatars = ["hulk_pare_noel","gat_elf","lleo_trencanous","capibara_ren","panda_elf_nadal","os_polar_grinch","pingui_ninot_neu","golden_arbre_nadal","tuca_caixer","medusa_cientifica","hulkdoku_mag","bubble_foca"];
   const guide = [
     "Prem ←, ↓ o →, o toca el carril, quan la nota arribi a la franja blanca. Necessites 15 encerts de 20.",
-    "Memoritza els cinc personatges. Quan tornin barrejats, toca el que acaba d’arribar. Necessites 8 encerts de 10.",
+    "Memoritza els cinc personatges. Quan tornin barrejats, toca el que acaba d’arribar. Necessites 7 encerts de 10.",
     "Prem espai o toca «Ara!» quan la punta sigui dins la zona verda central. Necessites 7 encerts de 10."
   ];
   let level = 0, hits, round, phase, frame, audio, bus, muted = false, disposed = false;
