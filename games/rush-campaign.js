@@ -140,10 +140,22 @@ function stageRoad(s){
 // spectators a widescreen viewport and extend just sky and foreground.
 function drawPanorama(g,bg,s){
  const portrait=clamp((1.55-W/H)/1.1,0,1)
+ // The palace gate sits 43% down the artwork. Scale the entire road
+ // uniformly from that point, keeping the gold borders straight.
+ if(s.gp===10){
+  const gate=bg.height*.43
+  const horizon=roadY(0)
+  const scale=1+.38*portrait
+  const width=W*scale
+  const left=(W-width)/2
+  g.drawImage(bg,0,0,bg.width,gate,left,0,width,horizon+1)
+  g.drawImage(bg,0,gate,bg.width,bg.height*.29/scale,left,horizon,width,H-horizon)
+  return
+ }
  const w=W*(1+.53*portrait),x=(W-w)/2
- const horizon=[.30,.32,.26,.30,.425][s.gp-6]
- const h=H*(1-.46*portrait)*(s.gp===10?.84:1)
- const y=Math.max(0,H*(s.gp===10?.36:.31)-h*horizon)
+ const horizon=[.30,.32,.26,.30][s.gp-6]
+ const h=H*(1-.46*portrait)
+ const y=Math.max(0,H*.31-h*horizon)
  const split=.69
  const cut=bg.height*split
  const bottom=y+h*split
@@ -152,7 +164,7 @@ function drawPanorama(g,bg,s){
   g.fillRect(0,0,W,y+1)
  }
  g.drawImage(bg,0,0,bg.width,cut,x,y,w,h*split+1)
- g.drawImage(bg,0,cut,bg.width,bg.height*(s.gp===10?.775:1)-cut,x,bottom,w,H-bottom)
+ g.drawImage(bg,0,cut,bg.width,bg.height-cut,x,bottom,w,H-bottom)
  if(y>0){
   const depth=h*.13
   g.fillStyle=fade(g,y,depth,s.sky,s.sky+'00')
