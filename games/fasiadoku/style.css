@@ -351,3 +351,61 @@ body {
   min-height: 100dvh;
   background-repeat: no-repeat;
 }
+
+body[data-temple="aprenent"] {
+  --scene: url("assets/fons/aprenent.webp");
+  --glow: #80ffab;
+}
+body[data-temple="expert"] {
+  --scene: url("assets/fons/expert.webp");
+  --glow: #73dfff;
+}
+body[data-temple="gran-savi"] {
+  --scene: url("assets/fons/gran-savi.webp");
+  --glow: #dfabff;
+}
+body[data-temple]::before,
+body[data-temple]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+body[data-temple]::before {
+  background: linear-gradient(#06051f77, transparent 30% 70%, #06051fac),
+    var(--scene) center / cover;
+}
+body[data-temple] main {
+  position: relative;
+  z-index: 1;
+}
+#game p, #heading {
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+#board {
+  box-shadow: 0 8px 36px #06051fcc, 0 0 16px -5px var(--glow);
+}
+@media (max-aspect-ratio: 6/5) {
+  body[data-temple]::before {
+    background-position: center, 12% center;
+  }
+}
+@media (max-aspect-ratio: 6/5), (max-height: 620px) {
+  #game p:not(:empty), #heading {
+    background: #080923d9;
+    border-radius: 12px;
+    padding: 4px 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-temple]::after {
+    background: radial-gradient(circle, #fffacd 1px, #ffdb6833 2px, transparent 5px) 0 0 / 179px 223px,
+      radial-gradient(circle, var(--glow) 1px, transparent 3px) 23px 34px / 127px 151px;
+    mask-image: linear-gradient(90deg, black, transparent 38% 62%, black);
+    animation: motes 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes motes {
+  from { transform: translate(-6px, 12px); opacity: .25; }
+  to { transform: translate(7px, -22px); opacity: .85; }
+}

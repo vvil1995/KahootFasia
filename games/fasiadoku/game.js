@@ -18,6 +18,8 @@ let n,
   selected = -1;
 const key = () => level;
 function show(id) {
+  if (id === "game") document.body.dataset.temple = portals[temple];
+  else delete document.body.dataset.temple;
   for (const section of document.querySelectorAll("section"))
     section.hidden = section.id !== id;
 }
