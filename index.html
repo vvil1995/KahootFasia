@@ -4158,6 +4158,30 @@ button.profile-collection-card{cursor:pointer}
 
 
 
+
+<style>
+#rushExpansionNewsOverlay .challenge-reward-modal{min-width:0;overflow-wrap:anywhere;padding:clamp(16px,4vw,28px)}
+#rushExpansionNewsOverlay h2{font-size:clamp(23px,5vw,32px);line-height:1.15}
+#rushExpansionNewsOverlay .btn{min-width:0;white-space:normal;font-size:clamp(16px,3vw,20px)}
+#rushExpansionNewsOverlay .prisma-news-avatar img{aspect-ratio:1/2;object-fit:contain}
+</style>
+<div id="rushExpansionNewsOverlay" class="challenge-reward-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rushExpansionNewsTitle" aria-describedby="rushExpansionNewsText">
+ <div class="challenge-reward-modal" style="max-height:90dvh;overflow-y:auto">
+  <h2 id="rushExpansionNewsTitle">6 NOUS DESAFIAMENTS DE FÀSIA RUSH!</h2>
+  <p id="rushExpansionNewsText">Demostra que ets el millor pilot del Fàsia Verse i aconsegueix sis nous avatars exclusius!</p>
+  <p>Si ja has superat algun dels desafiaments, rebràs automàticament la teva recompensa.</p>
+  <div class="prisma-news-avatars" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+   <div class="prisma-news-avatar" style="min-width:0"><img loading="lazy" src="assets/avatars/exclusius/fasia_rush_hulk.webp" alt="Hulk" style="max-width:100%"><b>Hulk</b></div>
+   <div class="prisma-news-avatar" style="min-width:0"><img loading="lazy" src="assets/avatars/exclusius/fasia_rush_serp_desert.webp" alt="Serp del desert" style="max-width:100%"><b>Serp del desert</b></div>
+   <div class="prisma-news-avatar" style="min-width:0"><img loading="lazy" src="assets/avatars/exclusius/fasia_rush_panda.webp" alt="Ós panda" style="max-width:100%"><b>Ós panda</b></div>
+   <div class="prisma-news-avatar" style="min-width:0"><img loading="lazy" src="assets/avatars/exclusius/fasia_rush_gat_nocturn.webp" alt="Gat nocturn" style="max-width:100%"><b>Gat nocturn</b></div>
+   <div class="prisma-news-avatar" style="min-width:0"><img loading="lazy" src="assets/avatars/exclusius/fasia_rush_guepard_mecanic.webp" alt="Guepard mecànic" style="max-width:100%"><b>Guepard mecànic</b></div>
+   <div class="prisma-news-avatar" style="min-width:0"><img loading="lazy" src="assets/avatars/exclusius/fasia_rush_lleo_campio.webp" alt="Lleó campió" style="max-width:100%"><b>Lleó campió</b></div>
+  </div>
+  <div class="prisma-news-actions"><button id="rushExpansionNewsChallenges" class="btn" type="button" style="min-height:48px">VEURE DESAFIAMENTS</button><button id="rushExpansionNewsContinue" class="btn secondary" type="button" style="min-height:48px">CONTINUAR</button></div>
+ </div>
+</div>
+
 <div id="bubbleExpansionNewsOverlay" class="challenge-reward-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bubbleExpansionNewsTitle" aria-describedby="bubbleExpansionNewsText">
  <div class="challenge-reward-modal" style="max-height:90dvh;overflow-y:auto">
  <div class="challenge-reward-kicker">NOVETATS FÀSIA BUBBLE!</div>
@@ -4905,6 +4929,7 @@ button.profile-collection-card{cursor:pointer}
   </div>
 </div>
 
+<script src="games/rush-rewards.js?v=1"></script>
 <script id="fv-challenges-v1-script">
 /* ===== FASIA VERSE · MOTOR GENÈRIC DE DESAFIAMENTS V1 ===== */
 const CHALLENGE_CATALOG=[
@@ -5023,6 +5048,7 @@ const CHALLENGE_CATALOG=[
   {id:"rush_gp3",area:"rush",icon:"🏆",name:"GP3 COMPLETAT",condition:"Completa el GP3 per primera vegada.",stat:"rush.gp3",target:1,reward:{type:"rush_gp",amount:10,id:"marc_fasia_rush",itemType:"exclusive_frame",label:"🪙 10 monedes + 🖼️ Marc exclusiu Fasia Rush"}},
   {id:"rush_gp4",area:"rush",icon:"🏁",name:"GP4 COMPLETAT",condition:"Completa el GP4 per primera vegada.",stat:"rush.gp4",target:1,reward:{type:"rush_gp",amount:15,id:"fasia_rush_medusa_blava",itemType:"exclusive",label:"🪙 15 monedes + 🪼 Medusa blava Fasia Rush"}},
   {id:"rush_gp5",area:"rush",icon:"🏁",name:"GP5 COMPLETAT",condition:"Completa el GP5 per primera vegada.",stat:"rush.gp5",target:1,reward:{type:"rush_gp",amount:15,id:"fasia_rush_colom_f1",itemType:"exclusive",label:"🪙 15 monedes + 🕊️ Colom F1 Fasia Rush"}},
+  ...FasiaRushRewards.rewards.map(r=>({id:r.id,area:"rush",icon:r.icon,name:r.title,condition:r.condition,stat:"rush."+r.stat,target:1,reward:{type:"exclusive",id:r.asset,label:r.name}})),
   {id:"rush_3km10",area:"rush",icon:"🚗",name:"ESCALFANT MOTORS",condition:"Arriba als 3 km en 10 partides.",stat:"rush.km3",target:10,reward:{type:"coins",amount:5,label:"🪙 5 monedes"}},
   {id:"rush_5km5",area:"rush",icon:"⚡",name:"A TOT GAS",condition:"Arriba als 5 km en 5 partides.",stat:"rush.km5",target:5,reward:{type:"coins",amount:6,label:"🪙 6 monedes"}},
   {id:"rush_75km3",area:"rush",icon:"🔥",name:"SENSE FRENAR",condition:"Arriba als 7,5 km en 3 partides.",stat:"rush.km75",target:3,reward:{type:"coins",amount:8,label:"🪙 8 monedes"}},
@@ -5098,6 +5124,7 @@ const CHALLENGE_REWARD_ASSETS={
   guineu_savia_prisma:"assets/avatars/exclusius/guineu_prisma.png",
   marc_fasia_prisma:"assets/marcs/marc_fasia_prisma.webp"
 };
+for(const r of FasiaRushRewards.rewards)CHALLENGE_REWARD_ASSETS[r.asset]="assets/avatars/exclusius/"+r.asset+".webp";
 function challengeRewardAsset(id){return CHALLENGE_REWARD_ASSETS[id]||""}
 
 let activeChallengeArea="global";
@@ -5136,9 +5163,10 @@ function challengeState(){
     };
   }catch(e){}
   try{
-    const rp=JSON.parse(localStorage.getItem(`fasia_rush_progress_v1_${currentProfile?.id||"guest"}`)||"{}");
-    const first=Array.isArray(rp.firstGpRewards)?rp.firstGpRewards.map(Number):[];
-    state.stats.rush={...state.stats.rush,gp1:first.includes(1)?1:0,gp2:first.includes(2)?1:0,gp3:first.includes(3)?1:0,gp4:first.includes(4)?1:0,gp5:first.includes(5)?1:0,km3:Number(rp.thresholdRuns?.km3||0),km5:Number(rp.thresholdRuns?.km5||0),km75:Number(rp.thresholdRuns?.km75||0),gpCompletions:Number(rp.gpCompletions||0),totalKm:Number(rp.totalKm||0),extremePB:Number(rp.extremeRecordBeats||0),extremeLaps:Number(rp.extremeRewardedLaps||rp.extremeCompletedLapsTotal||0)};
+    const sources=FasiaRushRewards.localSources(localStorage,currentProfile?.id||"guest");
+    const local=sources.state.stats?.rush||{},saved={...state.stats.rush};
+    for(const [k,v] of Object.entries(local))if(typeof v==="number")saved[k]=Math.max(Number(saved[k])||0,v);
+    state.stats.rush=FasiaRushRewards.stats(saved,sources.progress);
   }catch(e){}
   if(currentProfile?.id){
     let flip={};
@@ -5260,7 +5288,27 @@ async function syncHulkdokuChallenges(){
   if(changed){h.countedLevels=[...counted];await saveChallengeState(state)}
   localStorage.removeItem(key);
 }
+
+const rushRewardSyncs=new Map();
+function syncRushExclusiveRewards(seen=false){
+  if(!currentProfile?.id||currentProfile.role!=="student")return Promise.resolve(null);
+  const id=String(currentProfile.id),previous=rushRewardSyncs.get(id)||Promise.resolve();
+  const next=previous.catch(()=>{}).then(async()=>{
+    const sources=FasiaRushRewards.localSources(localStorage,id);
+    const profile=await FasiaRushRewards.sync(api,id,sources,seen||localStorage.getItem("fv_rush_expansion_news_v1_"+id)==="1");
+    if(profile&&String(currentProfile?.id)===id){
+      currentProfile.challenge_state=profile.challenge_state;
+      currentProfile.owned_skins=profile.owned_skins;
+      localStorage.setItem("fv_challenge_state_"+id,JSON.stringify(profile.challenge_state||{}));
+    }
+    return profile;
+  });
+  rushRewardSyncs.set(id,next);
+  return next.catch(e=>{console.warn("Recompenses Rush pendents de sincronitzar",e);return null}).finally(()=>{if(rushRewardSyncs.get(id)===next)rushRewardSyncs.delete(id)});
+}
+
 async function evaluateChallenges(state=challengeState()){
+  await syncRushExclusiveRewards();
   await syncHulkdokuChallenges();state=challengeState();
   // Bubble: 1 moneda per nivell nou (màxim 100), només una vegada.
   const bubbleIds=Object.entries(state.bubble?.stars||{}).filter(([id,v])=>Number(id)>=1&&Number(id)<=100&&Number(v)>0).map(([id])=>String(id));
@@ -5279,6 +5327,7 @@ async function evaluateChallenges(state=challengeState()){
   const flip=state.stats.fasiaflip;
   if(flip&&(flip.timePairs>(savedFlip?.timePairs||0)||flip.portals>(savedFlip?.portals||0)))changed=true;
   for(const ch of CHALLENGE_CATALOG){
+    if(FasiaRushRewards.rewards.some(r=>r.id===ch.id))continue;
     if(completed.has(ch.id))continue;
     if(challengeGetStat(state,ch.stat)>=ch.target){
       state.completed.push(ch.id);completed.add(ch.id);await grantChallengeReward(state,ch);changed=true;
@@ -5458,6 +5507,7 @@ function dismissFasiaFlipNews(){
 }
 function maybeShowFvNews(){
   if(!currentProfile?.id)return;
+  if(!$("#rushExpansionNewsOverlay")?.classList.contains("hidden"))return;
   const overlay=$("#avatars2News");
   if(!overlay.classList.contains("hidden"))return;
   const seenKey="fv_avatars2_seen_"+currentProfile.id;
@@ -5492,18 +5542,33 @@ function dismissHulkdokuNews(){
   if(!maybeShowBubbleNews())setTimeout(showNextChallengeReward,100);
 }
 async function enterProfileWithChallengeRewards(){
+  await syncRushExclusiveRewards();
   try{await grantTomasBirthdayGifts()}catch(e){console.error("No s’han pogut desar els regals d’aniversari",e)}
   show("profileHome");try{updateProfileCharacterSummary();renderProfileHeroVisuals();renderEquippedProfileTitle()}catch(e){}
   setTimeout(()=>{maybeShowFvNews();if($("#fvNewsOverlay")?.classList.contains("hidden")&&$("#hulkdokuNewsOverlay")?.classList.contains("hidden")&&$("#bubbleNewsOverlay")?.classList.contains("hidden"))showNextChallengeReward()},120);
 }
+
+function rushExpansionNewsKey(){return "fv_rush_expansion_news_v1_"+(currentProfile?.id||"guest")}
+function maybeShowRushExpansionNews(){
+ if(!currentProfile?.id||currentProfile.role!=="student"||localStorage.getItem(rushExpansionNewsKey())==="1"||challengeState().rushExpansionNewsSeen||challengeState().pending?.length)return false;
+ const ids=["avatars2News","adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay","challengeRewardOverlay","rushExpansionNewsOverlay"];
+ if(ids.some(id=>{const el=document.getElementById(id);return el&&!el.classList.contains("hidden")}))return false;
+ const ov=$("#rushExpansionNewsOverlay");if(!ov)return false;
+ ov.classList.remove("hidden");$("#rushExpansionNewsChallenges")?.focus();return true;
+}
+function dismissRushExpansionNews(){
+ if(currentProfile?.id){localStorage.setItem(rushExpansionNewsKey(),"1");syncRushExclusiveRewards(true)}
+ $("#rushExpansionNewsOverlay")?.classList.add("hidden");$("#profileChallenges")?.focus();
+}
+
 async function showNextChallengeReward(){
-  if (["avatars2News","adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay"]
+  if (["avatars2News","adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay","rushExpansionNewsOverlay"]
     .some(id => !document.getElementById(id)?.classList.contains("hidden"))) return;
-  if(!currentProfile?.id)return;const state=challengeState();if(!state.pending?.length)return;const item=state.pending[0],ov=$("#challengeRewardOverlay");if(!ov)return;
+  if(!currentProfile?.id)return;const state=challengeState();if(!state.pending?.length){maybeShowRushExpansionNews();return}const item=state.pending[0],ov=$("#challengeRewardOverlay");if(!ov)return;
   $("#challengeRewardIcon").textContent=item.icon||"🎉";$("#challengeRewardKicker").textContent=item.kind==="puzzle"?"🧩 PUZLE COMPLETAT!":"🎯 DESAFIAMENT COMPLETAT!";$("#challengeRewardTitle").textContent=item.title||"RECOMPENSA!";$("#challengeRewardText").textContent=item.text||"";const ri=$("#challengeRewardImage");if(ri){const route=item.image||challengeRewardAsset(item.rewardId);if(route){ri.src=route;ri.classList.remove("hidden")}else{ri.removeAttribute("src");ri.classList.add("hidden")}}const sp=$("#challengeRewardSpecial");if(item.special){sp.textContent=item.special;sp.classList.remove("hidden")}else{sp.classList.add("hidden");sp.textContent=""}ov.classList.remove("hidden");
 }
 async function dismissChallengeReward(){
-  const state=challengeState();if(state.pending?.length)state.pending.shift();await saveChallengeState(state);$("#challengeRewardOverlay").classList.add("hidden");if(state.pending?.length)setTimeout(showNextChallengeReward,100);else{try{await refreshCurrentProfile();renderProfileHeroVisuals();renderEquippedProfileTitle()}catch(e){}}
+  const state=challengeState();if(state.pending?.length)state.pending.shift();await saveChallengeState(state);$("#challengeRewardOverlay").classList.add("hidden");if(state.pending?.length)setTimeout(showNextChallengeReward,100);else{try{await refreshCurrentProfile();renderProfileHeroVisuals();renderEquippedProfileTitle()}catch(e){}setTimeout(showNextChallengeReward,100)}
 }
 document.addEventListener("DOMContentLoaded",()=>{
   const avatars2News=$("#avatars2News");
@@ -5578,6 +5643,21 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
  });
+
+  $("#rushExpansionNewsContinue")?.addEventListener("click",()=>{dismissRushExpansionNews();setTimeout(showNextChallengeReward,100)});
+  $("#rushExpansionNewsChallenges")?.addEventListener("click",async()=>{
+    dismissRushExpansionNews();activeChallengeArea="rush";
+    $$(".challenge-tab").forEach(x=>x.classList.toggle("active",x.dataset.challengeArea==="rush"));
+    await openChallengesScreen();
+  });
+  $("#rushExpansionNewsOverlay")?.addEventListener("keydown",event=>{
+    if(event.key==="Escape"){$("#rushExpansionNewsContinue")?.click();return}
+    if(event.key!=="Tab")return;
+    const first=$("#rushExpansionNewsChallenges"),last=$("#rushExpansionNewsContinue");
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+  });
+
   $("#bubbleNewsLater")?.addEventListener("click",dismissBubbleNews);
   $("#bubbleNewsChallenges")?.addEventListener("click",async()=>{
     await dismissBubbleNews();activeChallengeArea="bubble";
@@ -6036,6 +6116,10 @@ for (const [familyId, name, emoji, variants] of avatars2Families) {
     family.skins.push(skin);
     avatars2Collection.skins.push(skin);
   }
+}
+for(const r of FasiaRushRewards.rewards){
+  const family=SHOP_CONFIG.characters.find(c=>c.id===r.family);
+  if(family&&!family.skins.some(s=>s.id===r.asset))family.skins.push({id:r.asset,name:r.name.toUpperCase(),price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/"+r.asset+".webp",cropIndex:null});
 }
 const FREE_SKIN_IDS=new Set(
   SHOP_CONFIG.characters.flatMap(c=>c.skins.filter(s=>s.free).map(s=>s.id))
@@ -7505,6 +7589,7 @@ $('#enterBtn').onclick=async()=>{
     const p=await loadProfileByName(raw);
     if(!p||p.role!=='student'){$('#homeMsg').textContent='NOM NO RECONEGUT';return}
     currentProfile=p;
+    await syncRushExclusiveRewards();
     try{await grantTomasBirthdayGifts()}catch(e){console.error("No s’han pogut desar els regals d’aniversari",e)}
     $('#profileName').textContent=currentProfile.display_name;
     $('#profileCoins').innerHTML=`${Number(currentProfile.coins||0)} <span class="coin-img" aria-label="moneda"></span>`;
