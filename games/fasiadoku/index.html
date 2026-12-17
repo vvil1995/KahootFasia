@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ca">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Fàsia Doku</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <main>
+      <nav>
+        <button id="verse">‹ Fàsia Verse</button
+        ><button id="status" title="Sincronitza"></button>
+      </nav>
+      <div id="warning" role="alert"></div>
+      <section id="home">
+        <img
+          class="cover"
+          src="assets/portada.webp"
+          alt="Fàsia Doku: els nou savis"
+        /><button id="play">JUGAR</button>
+      </section>
+      <section id="menu" hidden>
+        <h1>Fàsia Doku</h1>
+        <p id="stats"></p>
+        <div id="modes"></div>
+        <button id="back">Portada</button>
+      </section>
+      <section id="book" hidden>
+        <h1 id="title"></h1>
+        <div id="pages"></div>
+        <footer>
+          <button id="prev" aria-label="Pàgina anterior">◀</button
+          ><b id="page"></b
+          ><button id="more" aria-label="Pàgina següent">▶</button>
+        </footer>
+        <button id="temples">‹ Temples</button>
+      </section>
+      <dialog>
+        <div class="star">🏆</div>
+        <h1 id="award"></h1>
+        <p id="unlock"></p>
+        <button id="continue">Continua</button>
+      </dialog>
+      <section id="game" hidden>
+        <header>
+          <button id="exit">← Nivells</button>
+          <h2 id="heading"></h2>
+        </header>
+        <p>
+          Tria una casella i un savi. No el repeteixis a la fila, la columna ni
+          el bloc.
+        </p>
+        <div id="board" role="group" aria-label="Sudoku"></div>
+        <div id="palette"></div>
+        <button id="erase">Esborra</button>
+        <button id="check">Comprovar</button>
+        <p id="message" role="status"></p>
+        <button id="next" hidden>Següent nivell →</button>
+      </section>
+    </main>
+    <script src="sudoku.js"></script>
+    <script src="progress.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
