@@ -27,6 +27,7 @@ function img(v) {
   a.alt = names[v - 1];
   return a;
 }
+const portals = ["aprenent", "expert", "gran-savi"];
 const titles = [
   "Temple de l’Aprenent",
   "Temple de l’Expert",
@@ -56,7 +57,7 @@ function menu() {
       size = sizes[i],
       total = Math.min(100, Math.max(0, count - i * 100));
     b.disabled = count < i * 100;
-    b.innerHTML = `<div class="shrine"><img alt="" src="assets/animals/${files[i * 3]}.webp"></div><strong>${title}</strong><span>${size}×${size} · Nivells ${i * 100 + 1}–${i * 100 + 100}</span><progress max="100" value="${total}"></progress>${total} / 100<small>${b.disabled ? "🔒 Completa els 100 nivells del " + titles[i - 1] : total === 100 ? "✓ Completat" : "Obre el llibre ›"}</small>`;
+    b.innerHTML = `<img class="portal" alt="" src="assets/temples/${portals[i]}.webp"><strong>${title}</strong><span>${size}×${size} · Nivells ${i * 100 + 1}–${i * 100 + 100}</span><progress max="100" value="${total}"></progress>${total} / 100<small>${b.disabled ? "🔒 Completa els 100 nivells del " + titles[i - 1] : total === 100 ? "✓ Completat" : "Obre el llibre ›"}</small>`;
     b.onclick = () => {
       temple = i;
       book(Math.min(9, Math.floor(total / 10)));
@@ -143,9 +144,8 @@ function render(errors = []) {
       (p.board[i] ? " fixed" : "") +
       (selected === i ? " selected" : "") +
       (errors.includes(i) ? " error" : "");
-    if (i % n && (i % n) % p.c === 0) a.style.borderLeft = "3px solid #efa928";
-    if (i >= n && Math.floor(i / n) % p.r === 0)
-      a.style.borderTop = "3px solid #efa928";
+    if (i % n && (i % n) % p.c === 0) a.classList.add("block-left");
+    if (i >= n && Math.floor(i / n) % p.r === 0) a.classList.add("block-top");
     a.setAttribute(
       "aria-label",
       `Fila ${Math.floor(i / n) + 1}, columna ${(i % n) + 1}: ${v ? names[v - 1] : "buida"}`,
