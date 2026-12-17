@@ -39,18 +39,27 @@ let temple,
   solved = false;
 function menu() {
   show("menu");
-  const count = progress.levels,
-    milestone = (Math.floor(count / 33) + 1) * 33;
+  const count = progress.levels;
+  const next = savisDoku.find((s) => s.target > count);
   $("stats").textContent =
     count +
     " / 300 nivells · " +
-    (milestone <= 297
-      ? "Fita " +
-        milestone / 33 +
-        " de 9 · Falten " +
-        (milestone - count) +
-        " nivells"
+    (next
+      ? "Següent recompensa · " +
+        next.name +
+        " (" +
+        count +
+        "/" +
+        next.target +
+        ")"
       : "9 fites assolides");
+  if (next) {
+    const preview = new Image(44, 88);
+    preview.src = "../../" + next.image;
+    preview.alt = next.name;
+    preview.style.cssText = "display:block;margin:8px auto";
+    $("stats").append(preview);
+  }
   $("modes").replaceChildren();
   titles.forEach((title, i) => {
     const b = document.createElement("button"),
@@ -195,6 +204,7 @@ $("check").onclick = () => {
   solved = true;
   $("check").disabled = true;
   const fresh = level > progress.levels;
+  const sage = savisDoku.find((s) => s.target === level);
   if (fresh) progress.levels = level;
   delete progress.drafts[level];
   save();
@@ -202,7 +212,7 @@ $("check").onclick = () => {
     ? "Molt bé! Nivell ja superat."
     : "Molt bé!" +
       (profile ? " +1 moneda" : "") +
-      (level % 33 === 0 ? " · Fita assolida!" : "");
+      (sage ? " · 🏆 " + sage.name + "!" : "");
   $("next").hidden = false;
   $("next").textContent = level % 100 ? "Següent nivell →" : "Temples";
   if (fresh) {

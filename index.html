@@ -4245,6 +4245,7 @@ button.profile-collection-card{cursor:pointer}
     <div id="challengeRewardKicker" class="challenge-reward-kicker">DESAFIAMENT COMPLETAT!</div>
     <h2 id="challengeRewardTitle">RECOMPENSA!</h2>
     <p id="challengeRewardText"></p>
+    <div id="dokuNewsGallery" class="hidden" style="display:flex;justify-content:center;gap:2px;margin:12px auto"></div>
     <img id="challengeRewardImage" class="challenge-reward-image hidden" alt="Recompensa desbloquejada">
     <div id="challengeRewardSpecial" class="challenge-reward-special hidden"></div>
     <button id="challengeRewardContinue" class="btn" type="button">CONTINUAR</button>
@@ -4938,6 +4939,8 @@ button.profile-collection-card{cursor:pointer}
   </div>
 </div>
 
+<script src="games/fasiadoku/savis.js"></script>
+<script src="games/fasiadoku/rewards.js"></script>
 <script src="games/rush-rewards.js?v=1"></script>
 <script id="fv-challenges-v1-script">
 /* ===== FASIA VERSE · MOTOR GENÈRIC DE DESAFIAMENTS V1 ===== */
@@ -4974,10 +4977,7 @@ const CHALLENGE_CATALOG=[
   {"id":"bubble_exp_stars_600","area":"bubble","icon":"⭐","name":"TOTES LES ESTRELLES","condition":"Aconsegueix 600 estrelles.","stat":"bubble.stars","target":600,"reward":{"type":"coins","amount":15,"label":"🪙 15 monedes"}},
   {"id":"bubble_exp_perfect_20","area":"bubble","icon":"🎯","name":"PUNTERIA BRILLANT","condition":"Supera 20 nivells sense errors.","stat":"bubble.perfect","target":20,"reward":{"type":"coins","amount":5,"label":"🪙 5 monedes"}},
   {"id":"bubble_exp_perfect_50","area":"bubble","icon":"🎯","name":"PRECISIÓ LLEGENDÀRIA","condition":"Supera 50 nivells sense errors.","stat":"bubble.perfect","target":50,"reward":{"type":"coins","amount":10,"label":"🪙 10 monedes"}},
-  ...Array.from({length:9},(_,i)=>{
-    const target=33*(i+1);
-    return {id:"fd_"+target,area:"fasiadoku",icon:"📖",name:"FITA "+(i+1),condition:"Supera "+target+" nivells.",stat:"fasiadoku.levels",target,reward:{type:"future",label:"Avatar exclusiu pendent de publicació"}};
-  }),
+  ...savisDoku.map(s=>({id:s.id,area:"fasiadoku",icon:"📖",name:s.name.toUpperCase(),condition:s.condition,stat:"fasiadoku.levels",target:s.target,reward:{type:"exclusive",id:s.asset,label:s.name+" · Fàsia Doku"}})),
   {id:"hd_3",area:"hulkdoku",icon:"🐾",name:"PRIMERS PASSOS",condition:"Supera 3 nivells.",stat:"hulkdoku.levels",target:3,reward:{type:"coins",amount:2,label:"🪙 2 monedes"}},
   {id:"hd_10",area:"hulkdoku",icon:"🐾",name:"APRENENT",condition:"Supera 10 nivells.",stat:"hulkdoku.levels",target:10,reward:{type:"coins",amount:3,label:"🪙 3 monedes"}},
   {id:"hd_perfect3",area:"hulkdoku",icon:"✨",name:"TRES PERFECTES",condition:"Supera 3 nivells sense errors.",stat:"hulkdoku.perfect",target:3,reward:{type:"coins",amount:3,label:"🪙 3 monedes"}},
@@ -5098,6 +5098,7 @@ const CHALLENGE_REWARD_ASSETS={
   bubble_camaleo:"assets/avatars/exclusius/bubble_camaleo.webp",
   bubble_lleo:"assets/avatars/exclusius/bubble_lleo.webp",
   bubble_tauro:"assets/avatars/exclusius/bubble_tauro.webp",marc_bubble:"assets/marcs/marc_bubble.webp",
+  ...Object.fromEntries(savisDoku.map(s=>[s.asset,s.image])),
   hulkdoku_explorador:"assets/avatars/exclusius/hulkdoku_explorador.webp",
   hulkdoku_mag:"assets/avatars/exclusius/hulkdoku_mag.webp",
   hulkdoku_cavaller:"assets/avatars/exclusius/hulkdoku_cavaller.webp",
@@ -5303,12 +5304,13 @@ async function syncHulkdokuChallenges(){
 }
 
 const rushRewardSyncs=new Map();
-function syncRushExclusiveRewards(seen=false){
+function syncProfileExclusives(seen=false){
   if(!currentProfile?.id||currentProfile.role!=="student")return Promise.resolve(null);
   const id=String(currentProfile.id),previous=rushRewardSyncs.get(id)||Promise.resolve();
   const next=previous.catch(()=>{}).then(async()=>{
     const sources=FasiaRushRewards.localSources(localStorage,id);
-    const profile=await FasiaRushRewards.sync(api,id,sources,seen||localStorage.getItem("fv_rush_expansion_news_v1_"+id)==="1");
+    let profile=await FasiaRushRewards.sync(api,id,sources,seen||localStorage.getItem("fv_rush_expansion_news_v1_"+id)==="1");
+    try{profile=await syncDokuAwards(profile)}catch(e){console.warn("Savis pendents de sincronitzar",e)}
     if(profile&&String(currentProfile?.id)===id){
       currentProfile.challenge_state=profile.challenge_state;
       currentProfile.owned_skins=profile.owned_skins;
@@ -5321,7 +5323,7 @@ function syncRushExclusiveRewards(seen=false){
 }
 
 async function evaluateChallenges(state=challengeState()){
-  await syncRushExclusiveRewards();
+  await syncProfileExclusives();
   await syncHulkdokuChallenges();state=challengeState();
   // Bubble: 1 moneda per nivell nou (màxim 100), només una vegada.
   const bubbleIds=Object.entries(state.bubble?.stars||{}).filter(([id,v])=>Number(id)>=1&&Number(id)<=100&&Number(v)>0).map(([id])=>String(id));
@@ -5341,7 +5343,7 @@ async function evaluateChallenges(state=challengeState()){
   if(flip&&(flip.timePairs>(savedFlip?.timePairs||0)||flip.portals>(savedFlip?.portals||0)))changed=true;
   for(const ch of CHALLENGE_CATALOG){
     if(FasiaRushRewards.rewards.some(r=>r.id===ch.id))continue;
-    if(ch.reward?.type==="future")continue; // El progrés es conserva fins al llançament de cada avatar.
+    if(ch.area==="fasiadoku")continue; // syncDokuAwards desa tots els savis junts.
     if(completed.has(ch.id))continue;
     if(challengeGetStat(state,ch.stat)>=ch.target){
       state.completed.push(ch.id);completed.add(ch.id);await grantChallengeReward(state,ch);changed=true;
@@ -5442,11 +5444,13 @@ function challengePuzzleHtml(area,state){
   const rewardImg=challengeRewardAsset(cfg.exclusiveId);return `<div class="challenge-puzzle-visual" style="${rewardImg?`background-image:url('${rewardImg}');background-size:cover;background-position:center`:``}"></div><div><div class="challenge-puzzle-count">${Math.min(n,3)}/3</div><h3>${cfg.name}</h3><p>${done?`✅ AVATAR EXCLUSIU DESBLOQUEJAT`:`AVATAR EXCLUSIU`}</p><p>${done?cfg.reward:"Completa els 3 fragments en qualsevol ordre."}</p></div>`;
 }
 function renderChallenges(){
-  const state=challengeState();syncHistoricalPurchasedSkins(state);const done=new Set(state.completed||[]);$("#challengesDoneCount").textContent=done.size+CHALLENGE_CATALOG.filter(c=>c.reward?.type==="future"&&!done.has(c.id)&&challengeGetStat(state,c.stat)>=c.target).length;$("#challengesTotalCount").textContent=`/ ${CHALLENGE_CATALOG.length}`;
+  const state=challengeState();syncHistoricalPurchasedSkins(state);const done=new Set(state.completed||[]);$("#challengesDoneCount").textContent=done.size;$("#challengesTotalCount").textContent=`/ ${CHALLENGE_CATALOG.length}`;
   const puzzle=$("#challengePuzzlePanel"),hasPuzzle=!!PUZZLE_CONFIG[activeChallengeArea];if(activeChallengeArea!=="global"&&hasPuzzle){puzzle.innerHTML=challengePuzzleHtml(activeChallengeArea,state);puzzle.classList.remove("hidden");puzzle.classList.toggle("complete",state.puzzlesCompleted.includes(activeChallengeArea))}else{puzzle.classList.add("hidden");puzzle.innerHTML=""}
   $("#playFlipChallenge").classList.toggle("hidden",activeChallengeArea!=="fasiaflip");
   const items=CHALLENGE_CATALOG.filter(c=>c.area===activeChallengeArea).sort((a,b)=>Number(done.has(a.id))-Number(done.has(b.id)));
-  $("#challengesGrid").innerHTML=items.map(ch=>{const value=challengeGetStat(state,ch.stat),shown=Math.min(value,ch.target),pct=Math.max(0,Math.min(100,shown/ch.target*100)),isDone=done.has(ch.id)||(ch.reward?.type==="future"&&value>=ch.target);return `<article class="challenge-card ${isDone?"done":""}"><div class="challenge-card-icon">${isDone?"✅":ch.icon}</div><div><h3>${ch.name}</h3><div class="challenge-condition">${ch.condition}</div><div class="challenge-progress-line"><span>${isDone?"COMPLETAT":"PROGRÉS"}</span><b>${shown}/${ch.target}</b></div><div class="challenge-progress-track"><div class="challenge-progress-fill" style="width:${pct}%"></div></div><div class="challenge-reward ${isDone?"challenge-done-label":""}">${isDone?"✓ ":"RECOMPENSA · "}${challengeRewardText(ch.reward)}</div></div></article>`}).join("");
+  const next=activeChallengeArea==="fasiadoku"&&savisDoku.find(s=>s.target>challengeGetStat(state,"fasiadoku.levels"));
+  const preview=next?`<article class="challenge-card"><img width="54" height="108" src="${next.image}" alt=""><div><h3>Següent recompensa · ${next.name}</h3>${next.condition}</div></article>`:"";
+  $("#challengesGrid").innerHTML=preview+items.map(ch=>{const value=challengeGetStat(state,ch.stat),shown=Math.min(value,ch.target),pct=Math.max(0,Math.min(100,shown/ch.target*100)),isDone=done.has(ch.id);return `<article class="challenge-card ${isDone?"done":""}"><div class="challenge-card-icon">${isDone?"✅":ch.icon}</div><div><h3>${ch.name}</h3><div class="challenge-condition">${ch.condition}</div><div class="challenge-progress-line"><span>${isDone?"COMPLETAT":"PROGRÉS"}</span><b>${shown}/${ch.target}</b></div><div class="challenge-progress-track"><div class="challenge-progress-fill" style="width:${pct}%"></div></div><div class="challenge-reward ${isDone?"challenge-done-label":""}">${isDone?"✓ ":"RECOMPENSA · "}${challengeRewardText(ch.reward)}</div></div></article>`}).join("");
 }
 async function openChallengesScreen(){
   if(!currentProfile?.id)return;try{await refreshCurrentProfile()}catch(e){}const s=challengeState();syncHistoricalPurchasedSkins(s);await saveChallengeState(s);await evaluateChallenges(s);renderChallenges();show("challengesHome");
@@ -5556,7 +5560,7 @@ function dismissHulkdokuNews(){
   if(!maybeShowBubbleNews())setTimeout(showNextChallengeReward,100);
 }
 async function enterProfileWithChallengeRewards(){
-  await syncRushExclusiveRewards();
+  await syncProfileExclusives();
   try{await grantTomasBirthdayGifts()}catch(e){console.error("No s’han pogut desar els regals d’aniversari",e)}
   show("profileHome");try{updateProfileCharacterSummary();renderProfileHeroVisuals();renderEquippedProfileTitle()}catch(e){}
   setTimeout(()=>{maybeShowFvNews();if($("#fvNewsOverlay")?.classList.contains("hidden")&&$("#hulkdokuNewsOverlay")?.classList.contains("hidden")&&$("#bubbleNewsOverlay")?.classList.contains("hidden"))showNextChallengeReward()},120);
@@ -5571,7 +5575,7 @@ function maybeShowRushExpansionNews(){
  ov.classList.remove("hidden");$("#rushExpansionNewsChallenges")?.focus();return true;
 }
 function dismissRushExpansionNews(){
- if(currentProfile?.id){localStorage.setItem(rushExpansionNewsKey(),"1");syncRushExclusiveRewards(true)}
+ if(currentProfile?.id){localStorage.setItem(rushExpansionNewsKey(),"1");syncProfileExclusives(true)}
  $("#rushExpansionNewsOverlay")?.classList.add("hidden");$("#profileChallenges")?.focus();
 }
 
@@ -5579,7 +5583,16 @@ async function showNextChallengeReward(){
   if (["avatars2News","adventNewsOverlay","tomasBirthdayOverlay","fvNewsOverlay","hulkdokuNewsOverlay","bubbleNewsOverlay","fasiaFlipNewsOverlay","bubbleExpansionNewsOverlay","rushExpansionNewsOverlay"]
     .some(id => !document.getElementById(id)?.classList.contains("hidden"))) return;
   if(!currentProfile?.id)return;const state=challengeState();if(!state.pending?.length){maybeShowRushExpansionNews();return}const item=state.pending[0],ov=$("#challengeRewardOverlay");if(!ov)return;
-  $("#challengeRewardIcon").textContent=item.icon||"🎉";$("#challengeRewardKicker").textContent=item.kind==="puzzle"?"🧩 PUZLE COMPLETAT!":"🎯 DESAFIAMENT COMPLETAT!";$("#challengeRewardTitle").textContent=item.title||"RECOMPENSA!";$("#challengeRewardText").textContent=item.text||"";const ri=$("#challengeRewardImage");if(ri){const route=item.image||challengeRewardAsset(item.rewardId);if(route){ri.src=route;ri.classList.remove("hidden")}else{ri.removeAttribute("src");ri.classList.add("hidden")}}const sp=$("#challengeRewardSpecial");if(item.special){sp.textContent=item.special;sp.classList.remove("hidden")}else{sp.classList.add("hidden");sp.textContent=""}ov.classList.remove("hidden");
+  const gallery=$("#dokuNewsGallery");
+  gallery.classList.toggle("hidden",item.kind!=="dokuNews");
+  if(item.kind==="dokuNews"&&!gallery.children.length){
+    for(const s of savisDoku){
+      const img=new Image();
+      img.src=s.image;img.alt=s.name;img.style.cssText="width:10%;height:auto;object-fit:contain";
+      gallery.append(img);
+    }
+  }
+  $("#challengeRewardIcon").textContent=item.icon||"🎉";$("#challengeRewardKicker").textContent=item.kind==="dokuNews"?"✨ NOVETAT":item.kind==="puzzle"?"🧩 PUZLE COMPLETAT!":"🎯 DESAFIAMENT COMPLETAT!";$("#challengeRewardTitle").textContent=item.title||"RECOMPENSA!";$("#challengeRewardText").textContent=item.text||"";const ri=$("#challengeRewardImage");if(ri){const route=item.image||challengeRewardAsset(item.rewardId);if(route){ri.src=route;ri.classList.remove("hidden")}else{ri.removeAttribute("src");ri.classList.add("hidden")}}const sp=$("#challengeRewardSpecial");if(item.special){sp.textContent=item.special;sp.classList.remove("hidden")}else{sp.classList.add("hidden");sp.textContent=""}ov.classList.remove("hidden");
 }
 async function dismissChallengeReward(){
   const state=challengeState();if(state.pending?.length)state.pending.shift();await saveChallengeState(state);$("#challengeRewardOverlay").classList.add("hidden");if(state.pending?.length)setTimeout(showNextChallengeReward,100);else{try{await refreshCurrentProfile();renderProfileHeroVisuals();renderEquippedProfileTitle()}catch(e){}setTimeout(showNextChallengeReward,100)}
@@ -6135,6 +6148,13 @@ for(const r of FasiaRushRewards.rewards){
   const family=SHOP_CONFIG.characters.find(c=>c.id===r.family);
   if(family&&!family.skins.some(s=>s.id===r.asset))family.skins.push({id:r.asset,name:r.name.toUpperCase(),price:0,available:true,event:null,exclusiveChallenge:true,image:"assets/avatars/exclusius/"+r.asset+".webp",cropIndex:null});
 }
+for(const [id,name,emoji] of [["ximpanze","XIMPANZÉ","🐵"],["pop","POP","🐙"]]){
+  if(!SHOP_CONFIG.characters.some(c=>c.id===id))SHOP_CONFIG.characters.push({id,name,emoji,exclusive:true,skins:[]});
+}
+for(const s of savisDoku){
+  const family=SHOP_CONFIG.characters.find(c=>c.id===s.family);
+  family.skins.push({id:s.asset,name:s.name.toUpperCase(),price:0,available:true,exclusiveChallenge:true,dokuExclusive:true,image:s.image,cropIndex:null});
+}
 const FREE_SKIN_IDS=new Set(
   SHOP_CONFIG.characters.flatMap(c=>c.skins.filter(s=>s.free).map(s=>s.id))
 );
@@ -6530,6 +6550,7 @@ function renderCharacterSkins(c){
 
     const media=document.createElement("div");media.className="skin-shop-media";
     const visual=makeImageOrFallback(s.image,s.name,c.emoji,s.cropIndex);
+    if(s.dokuExclusive&&visual.img)visual.img.style.setProperty("object-fit","contain","important");
     const lockedVisual = !isSkinAvailable(s) || (s.exclusiveChallenge && !owned);
     if(lockedVisual && visual.img){
       visual.img.style.setProperty("filter","blur(18px) brightness(.28) saturate(.08)","important");
@@ -6555,7 +6576,7 @@ function renderCharacterSkins(c){
         : owned
           ? `<span class="skin-state owned">A LA COL·LECCIÓ</span>`
           : s.exclusiveChallenge
-            ? `<div class="event-coming"><strong>🔒 EXCLUSIU</strong><small>${s.adventExclusive?"ACONSEGUEIX-LO A FÀSIA ADVENT":s.castaweenExclusive?"ACONSEGUEIX-LO A CASTAWEEN":"ACONSEGUEIX-LO AMB DESAFIAMENTS"}</small></div>`
+            ? `<div class="event-coming"><strong>🔒 EXCLUSIU</strong><small>${s.dokuExclusive?"EXCLUSIU DE FÀSIA DOKU":s.adventExclusive?"ACONSEGUEIX-LO A FÀSIA ADVENT":s.castaweenExclusive?"ACONSEGUEIX-LO A CASTAWEEN":"ACONSEGUEIX-LO AMB DESAFIAMENTS"}</small></div>`
             : `<div class="skin-price">${s.price} <span class="coin-img" aria-label="moneda"></span></div>`;
     body.innerHTML=`<div class="skin-shop-name">${s.name}</div>${state}`;
     const actions=document.createElement("div");actions.className="skin-shop-actions";
@@ -6570,7 +6591,7 @@ function renderCharacterSkins(c){
       const locked=document.createElement("button");
       locked.className="btn secondary";
       locked.disabled=true;
-      locked.textContent=s.adventExclusive?"🔒 FÀSIA ADVENT":s.castaweenExclusive?"🔒 CASTAWEEN":"🔒 DESAFIAMENT";
+      locked.textContent=s.dokuExclusive?"🔒 FÀSIA DOKU":s.adventExclusive?"🔒 FÀSIA ADVENT":s.castaweenExclusive?"🔒 CASTAWEEN":"🔒 DESAFIAMENT";
       actions.appendChild(locked);
     }else if(owned){
       const equip=document.createElement("button");
@@ -7603,7 +7624,7 @@ $('#enterBtn').onclick=async()=>{
     const p=await loadProfileByName(raw);
     if(!p||p.role!=='student'){$('#homeMsg').textContent='NOM NO RECONEGUT';return}
     currentProfile=p;
-    await syncRushExclusiveRewards();
+    await syncProfileExclusives();
     try{await grantTomasBirthdayGifts()}catch(e){console.error("No s’han pogut desar els regals d’aniversari",e)}
     $('#profileName').textContent=currentProfile.display_name;
     $('#profileCoins').innerHTML=`${Number(currentProfile.coins||0)} <span class="coin-img" aria-label="moneda"></span>`;
