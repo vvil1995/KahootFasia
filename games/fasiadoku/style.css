@@ -214,20 +214,34 @@ footer button:disabled {
 .cell.fixed {
   background: #3a3163;
 }
+#board {
+  --divider: clamp(5px, 1vmin, 8px);
+  --overlap: calc(-1px - var(--divider) / 2);
+}
 .cell.block-left {
-  --left: 3px 0 #efa928;
+  --left: var(--divider) 0 #000;
+  --start-x: var(--overlap);
 }
 .cell.block-top {
-  --top: 0 3px #efa928;
+  --top: 0 var(--divider) #000;
+  --start-y: var(--overlap);
+}
+.cell.block-left::before,
+.cell.block-top::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: var(--start-y, -1px) -1px -1px var(--start-x, -1px);
+  pointer-events: none;
+  box-shadow:
+    inset var(--left, 0 0 transparent),
+    inset var(--top, 0 0 transparent);
 }
 .cell::after {
   content: "";
   position: absolute;
   inset: -1px;
   pointer-events: none;
-  box-shadow:
-    inset var(--left, 0 0 transparent),
-    inset var(--top, 0 0 transparent);
 }
 .cell:not(.fixed) img {
   outline: 2px solid #54edf5;
