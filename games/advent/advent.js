@@ -92,8 +92,8 @@
       door.className = "advent-door";
       door.dataset.day = day.day;
       const available = fasiaAdventIsOpen(day.day);
-      const completed = available && (owns(day) || (day.game === "talentShow" && profile?.challenge_state?.advent2026TalentShow));
-      const prize = day.reward || day.badge;
+      const completed = available && (day.game === "talentShow" ? profile?.challenge_state?.advent2026TalentShow && owns(day) : owns(day));
+      const prize = day.reward;
       door.dataset.state = completed ? "complete" : available ? "available" : "locked";
       door.textContent = day.day;
       const status = completed ? `Completat. ${prize.name}` : available ? "Disponible" : "Bloquejat";
@@ -126,6 +126,11 @@
       const row = await readProfile(profileId);
       if (version !== viewVersion) return;
       profile = row;
+      const talent = fasiaAdventDays.find(day => day.game === "talentShow");
+      if (row.challenge_state?.advent2026TalentShow && !owns(talent)) {
+        await persistReward(talent, version);
+        if (version !== viewVersion) return;
+      }
       renderCalendar();
     } catch (error) {
       console.error("Fàsia Advent", error);
@@ -140,6 +145,9 @@
     const back = "Torna al calendari";
     if (!fasiaAdventIsOpen(day.day)) {
       showPanel(heading, `Pots obrir aquesta finestra a partir del ${day.day} de desembre de 2026.`, back, openCalendar);
+    } else if (day.game === "talentShow") {
+      if (profile?.challenge_state?.advent2026TalentShow && !owns(day)) return saveTalent(day);
+      return startTalent(day);
     } else if (owns(day)) {
       if (day.game === "catchOrnaments" || day.game === "decorateTree" || day.game === "lightTree" || day.game === "snowBattle" || day.game === "delivery" || day.game === "hiddenStar" || day.game === "grinchMaze" || day.game === "snowRoll") {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, "Torna a jugar", () => activities[day.game](day), day.reward);
@@ -221,8 +229,10 @@
       if (version !== viewVersion) return;
       profile = row;
       currentProfile.challenge_state = row.challenge_state;
-      showPanel("Repte completat!", "Tens molt de talent! Has aconseguit el botó daurat de Fàsia Talent Show!",
-        "Torna a jugar", () => startTalent(day), day.badge);
+      await persistReward(day, version);
+      if (version !== viewVersion) return;
+      showPanel("Border Collie Nadal desbloquejat!", "Ja pots equipar el Border Collie Nadal al teu perfil.",
+        "Torna a jugar", () => startTalent(day), day.reward);
     } catch {
       if (version === viewVersion) showPanel("Botó daurat!", "Encara no s’ha pogut desar el resultat.",
         "Torna a desar-lo", () => saveTalent(day));
