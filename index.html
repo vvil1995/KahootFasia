@@ -3970,7 +3970,7 @@ button.profile-collection-card{cursor:pointer}
 <link rel="stylesheet" href="games/advent/grinch-maze.css?v=2">
 <link rel="stylesheet" href="assets/ui/themes.css?v=3">
 <script src="assets/ui/theme-season.js"></script>
-<script src="games/advent/config.js?v=day17collie"></script>
+<script src="games/advent/config.js?v=day18"></script>
 <link rel="stylesheet" href="games/advent/snow-roll.css">
 <link rel="stylesheet" href="games/advent/talent-show.css">
 </head>
@@ -6193,6 +6193,7 @@ function isSkinOwned(skinId){
   }
 }
 function isSkinAvailable(s){
+  if(s.id==="bulldog_caganer" && isSkinOwned(s.id))return true;
   if(s.available===false){
     return !!(s.event && SHOP_CONFIG.events && SHOP_CONFIG.events[s.event]===true);
   }
@@ -8591,8 +8592,8 @@ $("#startGame").onclick=async()=>{
 <script src="games/advent/grinch-maze.js?v=2"></script>
 <script src="games/advent/snow-roll-model.js"></script>
 <script src="games/advent/snow-roll.js"></script>
-<script src="games/advent/talent-show.js"></script>
-<script src="games/advent/advent.js?v=day17collie"></script>
+<script src="games/advent/talent-show.js?v=day18"></script>
+<script src="games/advent/advent.js?v=day18"></script>
 
 
 

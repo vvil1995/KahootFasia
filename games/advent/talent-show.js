@@ -1,17 +1,15 @@
 "use strict";
 
-function playTalentShow(stage, exit, finish) {
+function playTalentShow(stage, exit, finish, day = 17) {
   const art = "assets/advent/day-17/";
   const star = "assets/advent/day-3/decoracions/estrella.webp";
-  const names = ["Talent musical", "Talent visual", "Talent de precisió"];
-  const goals = [15, 7, 7], totals = [20, 10, 10];
+  const precisionDay = day === 18;
+  const levels = precisionDay ? 10 : 3;
+  const name = precisionDay ? "Atura la fletxa" : "Talent musical";
   const arrows = ["←","↓","→"], keys = ["ArrowLeft","ArrowDown","ArrowRight"];
-  const avatars = ["hulk_pare_noel","gat_elf","lleo_trencanous","capibara_ren","panda_elf_nadal","os_polar_grinch","pingui_ninot_neu","golden_arbre_nadal","tuca_caixer","medusa_cientifica","hulkdoku_mag","bubble_foca"];
-  const guide = [
-    "Prem ←, ↓ o →, o toca el carril, quan la nota arribi a la franja blanca. Necessites 15 encerts de 20.",
-    "Memoritza els cinc personatges. Quan tornin barrejats, toca el que acaba d’arribar. Necessites 7 encerts de 10.",
-    "Prem espai o toca «Ara!» quan la punta sigui dins la zona verda central. Necessites 7 encerts de 10."
-  ];
+  const guide = precisionDay
+    ? "Prem espai o toca «Ara!» quan la punta sigui dins la zona verda. Cada encert supera un nivell."
+    : "Prem ←, ↓ o →, o toca el carril, quan la nota arribi a la franja blanca. Necessites 15 encerts de 20.";
   let level = 0, hits, round, phase, frame, audio, bus, muted = false, disposed = false;
   const timers = new Set(), controller = new AbortController();
   stage.innerHTML = '<header class="ts-head"><button data-exit>← Calendari</button><strong>Fàsia Talent Show</strong><button data-sound>Silencia el so</button></header><section class="ts-scene"><div class="ts-card"></div></section>';
@@ -47,34 +45,30 @@ function playTalentShow(stage, exit, finish) {
     [392,494,587,784].forEach((hz,i)=>tone(hz,.45,audio.currentTime+i*.16,"triangle"));
   }
   function stars() {
-    return Array.from({length:3},(_,i)=>'<img class="ts-star '+(i<level?'won':'')+'" src="'+star+'" alt="'+(i<level?'Prova superada':'Prova pendent')+'">').join("");
+    return Array.from({length:levels},(_,i)=>'<img class="ts-star '+(i<level?'won':'')+'" src="'+star+'" alt="'+(i<level?'Prova superada':'Prova pendent')+'">').join("");
   }
   function button(label, fn) {
     const b=document.createElement("button"); b.textContent=label; b.onclick=fn; card.append(b); return b;
   }
   function intro() {
     phase="intro";
-    card.innerHTML='<img class="ts-cover" src="'+art+'portada.webp" alt="El Border Collie presenta el concurs"><div>'+stars()+'</div><h2>Prova '+(level+1)+' de 3 · '+names[level]+'</h2><p>'+guide[level]+'</p>';
-    const diagrams = [
-      '<img src="'+art+'note.webp" alt=""> <b>←　↓　→</b>',
-      '<img src="assets/avatars/exclusius/gat_elf.webp" alt="Gat elf"> <b>→　?</b>',
-      '<b>▼</b><span class="ts-example-meter"></span>'
-    ];
+    const cover = precisionDay ? "assets/avatars/bulldog_caganer.webp" : art+"portada.webp";
+    card.innerHTML='<img class="ts-cover" src="'+cover+'" alt=""><div>'+stars()+'</div><h2>Nivell '+(level+1)+' de '+levels+' · '+name+'</h2><p>'+guide+'</p>';
     const diagram=document.createElement("div"); diagram.className="ts-guide";
-    diagram.setAttribute("aria-hidden","true"); diagram.innerHTML=diagrams[level];card.append(diagram);
+    diagram.setAttribute("aria-hidden","true"); diagram.innerHTML=precisionDay ? '<b>▼</b><span class="ts-example-meter"></span>' : '<img src="'+art+'note.webp" alt=""> <b>←　↓　→</b>';card.append(diagram);
     button("Comença la prova",async event=>{
       event.currentTarget.disabled=true;
       await enableAudio();
       if(disposed)return;
-      hits=0; round=0; [music,visual,precision][level]();
+      hits=0; round=0; if(precisionDay) precision(); else music();
     });
   }
   function hud() {
-    card.innerHTML='<h2>'+names[level]+' · Prova '+(level+1)+'/3</h2><p class="ts-count"></p><div class="ts-board"></div><p role="status" class="ts-feedback"></p>';
+    card.innerHTML='<h2>'+name+' · Nivell '+(level+1)+'/'+levels+'</h2><p class="ts-count"></p><div class="ts-board"></div><p role="status" class="ts-feedback"></p>';
     count();
     return card.querySelector(".ts-board");
   }
-  function count() {card.querySelector(".ts-count").textContent=round+" / "+totals[level]+" · "+hits+" encerts · Objectiu "+goals[level];}
+  function count() {card.querySelector(".ts-count").textContent=precisionDay ? "Atura la fletxa dins la zona verda" : round+" / 20 · "+hits+" encerts · Objectiu 15";}
   function judge(ok) {
     round++; if(ok) hits++;
     card.querySelector(".ts-feedback").textContent=ok?"Encert!":"Continua, ho pots fer!";
@@ -82,15 +76,10 @@ function playTalentShow(stage, exit, finish) {
   }
   function result() {
     phase="result";
-    const passed=hits>=goals[level], previous=level;
+    const passed=hits>=15;
     if(passed) level++;
-    card.innerHTML='<div>'+stars()+'</div><h2>'+ (passed?"Estrella daurada!":"Torna-ho a provar!")+'</h2><p>'+hits+' encerts de '+totals[previous]+'.</p>';
-    button(passed?(level===3?"Ves al botó daurat":"Següent prova"):"Repeteix la prova",level===3?finale:intro);
-  }
-  function shuffle(items) {
-    const a=items.slice();
-    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-    return a;
+    card.innerHTML='<div>'+stars()+'</div><h2>'+ (passed?"Estrella daurada!":"Torna-ho a provar!")+'</h2><p>'+hits+' encerts de 20.</p>';
+    button(passed?(level===levels?"Ves al botó daurat":"Següent prova"):"Repeteix la prova",level===levels?finale:intro);
   }
   let strike, stopArrow;
   function music() {
@@ -110,7 +99,7 @@ function playTalentShow(stage, exit, finish) {
       tone(hz[lane],.28,audioStart+beat,"triangle",.65);
       tone(i%4===0?131:196,.32,audioStart+beat,"sine",.55);
       tone(523,.08,audioStart+beat+.42-i*.005,"triangle",.24);
-      beat+=1.02-i*.012;
+      beat+=1.18-level*.08-i*.012;
     }
     function resolve(n,ok){n.done=true;n.mark.hidden=true;judge(ok);}
     strike=lane=>{
@@ -130,33 +119,8 @@ function playTalentShow(stage, exit, finish) {
     }
     tick();
   }
-  function visual(){
-    phase="memorize";const board=hud(), picks=shuffle(avatars).slice(0,6), original=picks.slice(0,5);
-    function paint(items,select){
-      board.replaceChildren();board.className="ts-board ts-avatars";
-      items.forEach(id=>{
-        const el=document.createElement(select?"button":"div"), img=new Image();
-        img.src="assets/avatars/exclusius/"+id+".webp";img.alt=id.replaceAll("_"," ");el.append(img);board.append(el);
-        if(select)el.onclick=()=>{
-          if(phase!=="choose")return;phase="between"; judge(id===picks[5]);
-          [...board.children].forEach((b,i)=>{b.disabled=true;if(items[i]===picks[5])b.classList.add("ts-correct");});
-          later(round===10?result:visual,850);
-        };
-      });
-    }
-    paint(original,false);
-    card.querySelector(".ts-feedback").textContent="Memoritza els cinc personatges.";
-    later(()=>{
-      board.replaceChildren();board.textContent="Ara canviaran de lloc…";
-      later(()=>{
-        const offset=1+Math.floor(Math.random()*4);
-        const next=original.map((_,i)=>original[(i+offset)%5]);next[next.indexOf(picks[Math.floor(Math.random()*5)])]=picks[5];
-        phase="choose";paint(next,true);card.querySelector(".ts-feedback").textContent="Quin personatge és nou?";
-      },600);
-    },6500-round*250);
-  }
   function precision(){
-    phase="precision";const board=hud(), width=32-round*1.1, duration=2200-round*85;
+    phase="precision";const board=hud(), width=32-level*1.1, duration=2200-level*85;
     board.innerHTML='<div class="ts-meter"><span></span><i>▼</i></div>';
     const meter=board.firstChild, arrow=meter.lastChild;
     meter.style.setProperty("--green",width+"%");
@@ -167,7 +131,9 @@ function playTalentShow(stage, exit, finish) {
       if(phase!=="precision")return;
       phase="between";cancelAnimationFrame(frame);
       const x=position();arrow.style.left=x+"%";judge(Math.abs(x-50)<=width/2);
-      later(round===10?result:precision,850);
+      if (hits) level++;
+      hits=0;
+      later(level===levels ? finish : precision,850);
     };
     button("Ara!",stopArrow);tick();
   }

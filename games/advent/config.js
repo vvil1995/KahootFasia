@@ -21,8 +21,8 @@ const fasiaAdventDays = [
     reward: { id: "os_polar_grinch", name: "Os Polar Grinch", character: "os_polar", image: "assets/avatars/exclusius/os_polar_grinch.webp" } },
   { day: 16, position: [76, 45, 21, 14], game: "snowRoll",
     reward: { id: "pingui_ninot_neu", name: "Pingüí Ninot de Neu", character: "pingui", image: "assets/avatars/exclusius/pingui_ninot_neu.webp" } },
-  { day: 17, position: [3, 45, 32, 15], game: "talentShow", reward: { id: "border_collie_nadal", name: "Border Collie Nadal", character: "border_collie", existingCatalogSkin: true, image: "assets/avatars/avatars-2/border_collie_nadal.webp" } },
-  { day: 18, position: [37, 45, 37, 15] },
+  { day: 17, position: [3, 45, 32, 15], game: "talentShow", progressKey: "advent2026TalentShow", reward: { id: "border_collie_nadal", name: "Border Collie Nadal", character: "border_collie", existingCatalogSkin: true, image: "assets/avatars/avatars-2/border_collie_nadal.webp" } },
+  { day: 18, position: [37, 45, 37, 15], game: "talentShow", progressKey: "advent2026Precision", reward: { id: "bulldog_caganer", name: "Bulldog Francès Caganer", character: "bulldog", existingCatalogSkin: true, image: "assets/avatars/bulldog_caganer.webp" } },
   { day: 21, position: [52, 24, 24, 19] },
 ];
 
