@@ -9,7 +9,7 @@
   const challenge = $("#adventChallenge");
   const rewardImage = $("#adventReward");
   const welcome = "Benvingut a Fàsia Advent! Durant aquests 13 dies hauràs de superar reptes nadalencs per aconseguir regals exclusius. Ajuda els animals de Fàsia Verse i gaudeix de la màgia del Nadal!";
-  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle, delivery: startDelivery, hiddenStar: startHiddenStar, grinchMaze: startGrinchMaze, snowRoll: startSnowRoll, talentShow: startTalent };
+  const activities = { lostGifts: playLostGifts, catchOrnaments: startCatchOrnaments, decorateTree: startDecorateTree, lightTree: startLightTree, snowBattle: startSnowBattle, delivery: startDelivery, hiddenStar: startHiddenStar, grinchMaze: startGrinchMaze, snowRoll: startSnowRoll, talentShow: startTalent, christmasQuest: startQuest };
   const catchStage = $("#adventCatch");
   const treeStage = $("#adventTree");
   const lightsStage = $("#adventLights");
@@ -32,7 +32,7 @@
       stopActivity();
       stopActivity = null;
     }
-    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage, deliveryStage, starStage, grinchStage, rollStage, $("#adventTalent")]) {
+    for (const element of [$("#adventCover"), $("#adventCalendar"), panel, catchStage, treeStage, lightsStage, snowStage, deliveryStage, starStage, grinchStage, rollStage, $("#adventTalent"), $("#adventQuest")]) {
       element.classList.toggle("hidden", element.id !== id);
     }
     window.scrollTo(0, 0);
@@ -92,7 +92,7 @@
       door.className = "advent-door";
       door.dataset.day = day.day;
       const available = fasiaAdventIsOpen(day.day);
-      const completed = available && (day.game === "talentShow" ? profile?.challenge_state?.[day.progressKey] && owns(day) : owns(day));
+      const completed = available && (day.progressKey ? profile?.challenge_state?.[day.progressKey] && owns(day) : owns(day));
       const prize = day.reward;
       door.dataset.state = completed ? "complete" : available ? "available" : "locked";
       door.textContent = day.day;
@@ -145,9 +145,9 @@
     const back = "Torna al calendari";
     if (!fasiaAdventIsOpen(day.day)) {
       showPanel(heading, `Pots obrir aquesta finestra a partir del ${day.day} de desembre de 2026.`, back, openCalendar);
-    } else if (day.game === "talentShow") {
-      if (profile?.challenge_state?.[day.progressKey] && !owns(day)) return saveTalent(day);
-      return startTalent(day);
+    } else if (day.progressKey) {
+      if (profile?.challenge_state?.[day.progressKey] && !owns(day)) return saveProgressReward(day);
+      return activities[day.game](day);
     } else if (owns(day)) {
       if (day.game === "catchOrnaments" || day.game === "decorateTree" || day.game === "lightTree" || day.game === "snowBattle" || day.game === "delivery" || day.game === "hiddenStar" || day.game === "grinchMaze" || day.game === "snowRoll") {
         showPanel("Repte completat!", `Has aconseguit ${day.reward.name}.`, "Torna a jugar", () => activities[day.game](day), day.reward);
@@ -215,27 +215,44 @@
       openCalendar, () => startSnowBattle(day));
   }
 
-  function startTalent(day) {
-    switchView("adventTalent");
-    stopActivity = playTalentShow($("#adventTalent"), openCalendar, () => saveTalent(day), day.day);
+  async function startQuest(day) {
+    switchView("adventQuest");
+    const version = viewVersion;
+    try {
+      const {playAdventure} = await import("./platformer/game.mjs");
+      if (version !== viewVersion) return;
+      const cast = fasiaAdventDays.map(d => d.reward).filter(r => r?.character && r.id !== day.reward.id);
+      stopActivity = playAdventure($("#adventQuest"), openCalendar, openCalendar, cast, () => persistCompletion(day, version));
+    } catch {
+      if (version === viewVersion) showPanel("Hulk, salvem el Nadal!", "No hem pogut carregar el joc.", "Torna-ho a provar", () => startQuest(day));
+    }
   }
 
-  async function saveTalent(day) {
+  function startTalent(day) {
+    switchView("adventTalent");
+    stopActivity = playTalentShow($("#adventTalent"), openCalendar, () => saveProgressReward(day), day.day);
+  }
+
+  async function persistCompletion(day, version) {
+    const row = await updateProfile("challenge_state", state => state?.[day.progressKey]
+      ? state : { ...state, [day.progressKey]: true });
+    if (version !== viewVersion) return;
+    profile = row;
+    currentProfile.challenge_state = row.challenge_state;
+    await persistReward(day, version);
+  }
+
+  async function saveProgressReward(day) {
     showPanel("Repte superat!", "Estem desant el resultat…");
     const version = viewVersion;
     try {
-      const row = await updateProfile("challenge_state", state => state?.[day.progressKey]
-        ? state : { ...state, [day.progressKey]: true });
-      if (version !== viewVersion) return;
-      profile = row;
-      currentProfile.challenge_state = row.challenge_state;
-      await persistReward(day, version);
+      await persistCompletion(day, version);
       if (version !== viewVersion) return;
       showPanel(day.reward.name + " desbloquejat!", "Ja pots equipar el " + day.reward.name + " al teu perfil.",
-        "Torna a jugar", () => startTalent(day), day.reward);
+        "Torna a jugar", () => activities[day.game](day), day.reward);
     } catch {
       if (version === viewVersion) showPanel("Repte superat!", "Encara no s’ha pogut desar el resultat.",
-        "Torna a desar-lo", () => saveTalent(day));
+        "Torna a desar-lo", () => saveProgressReward(day));
     }
   }
 

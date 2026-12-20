@@ -3970,9 +3970,10 @@ button.profile-collection-card{cursor:pointer}
 <link rel="stylesheet" href="games/advent/grinch-maze.css?v=2">
 <link rel="stylesheet" href="assets/ui/themes.css?v=3">
 <script src="assets/ui/theme-season.js"></script>
-<script src="games/advent/config.js?v=day18"></script>
+<script src="games/advent/config.js?v=day21"></script>
 <link rel="stylesheet" href="games/advent/snow-roll.css">
 <link rel="stylesheet" href="games/advent/talent-show.css">
+<link rel="stylesheet" href="games/advent/platformer/style.css">
 </head>
 <body>
 <div class="app">
@@ -4272,6 +4273,7 @@ button.profile-collection-card{cursor:pointer}
   <div id="adventStar" class="hidden"></div>
   <div id="adventGrinch" class="hidden"></div>
   <div id="adventRoll" class="hidden"></div>
+  <div id="adventQuest" class="hidden"></div>
   <div id="adventTalent" class="hidden"></div>
   <div id="adventPanel" class="hidden">
     <h2 id="adventTitle" tabindex="-1"></h2>
@@ -6193,7 +6195,7 @@ function isSkinOwned(skinId){
   }
 }
 function isSkinAvailable(s){
-  if(s.id==="bulldog_caganer" && isSkinOwned(s.id))return true;
+  if((s.id==="bulldog_caganer" || s.id==="colom_pare_noel") && isSkinOwned(s.id))return true;
   if(s.available===false){
     return !!(s.event && SHOP_CONFIG.events && SHOP_CONFIG.events[s.event]===true);
   }
@@ -8593,7 +8595,7 @@ $("#startGame").onclick=async()=>{
 <script src="games/advent/snow-roll-model.js"></script>
 <script src="games/advent/snow-roll.js"></script>
 <script src="games/advent/talent-show.js?v=day18"></script>
-<script src="games/advent/advent.js?v=day18"></script>
+<script src="games/advent/advent.js?v=day21"></script>
 
 
 
