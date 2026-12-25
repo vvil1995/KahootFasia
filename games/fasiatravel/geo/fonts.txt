@@ -42,3 +42,30 @@ pt · Alvesgaspar | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Torr
 gr · Steve Swayne | CC BY 2.0  | https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg
 
 gb · Fuzzypiggy | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg
+great Hesham Ebaid | CC0 | https://commons.wikimedia.org/wiki/File:Sphinx_with_the_third_pyramid.jpg
+abu youssef_alam | CC BY 3.0  | https://commons.wikimedia.org/wiki/File:Ramsis%2C_Aswan_Governorate%2C_Egypt_-_panoramio.jpg
+luxor Holger Uwe Schmitt | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:1550_bis_1070_v._Chr._ca._wurde_der_Tempel_von_Luxor_erbaut._01.jpg
+taj Yann; edited by Jim Carter | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Taj_Mahal_%28Edited%29.jpeg
+himeji Nikos Kitsakis | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg
+burj imran shahabuddin | CC BY 2.0  | https://commons.wikimedia.org/wiki/File:Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg
+statue AskALotl | CC0 | https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_%28cropped%29.jpg
+golden Frank Schulenburg (1969–) Alternative names F. Schulenburg Description German-American manager, Wikipedian, photographer, stringer, executive director and board member Date of birt | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg
+cn Chris Woodrich | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:CN_Tower_from_Puente_de_Luz%2C_Toronto%2C_Ontario%2C_2025-08-25_01.jpg
+chichen Daniel Schwen | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg
+machu Draceane | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Machu_Picchu%2C_2023_%28012%29.jpg
+christ © Arne Müseler Arne Müseler Location of birth Unna (Germany) Work period from 1997date QS:P,+1997-00-00T00:00:00Z/7,P580,+1997-00-00T00:00:00Z/9 Work location Salzburg Authority fi | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg
+obelisco Luis Santos | CC BY-SA 2.0  | https://commons.wikimedia.org/wiki/File:Panorama_Obelisco_de_Buenos_Aires_2019.jpg
+sydney Servite et contribuere | CC0 | https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge-16_October_2025.jpg
+sky Jorge Royan | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Sky_Tower%2C_Auckland_-_0206_%28cropped%29.jpg
+australian Shkuru Afshar | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Australian_War_Memorial_front_view.jpg
+
+Ampliació 2.0
+Comarques i Aran · IGN, dades de geometries_cat_bcn_2024, fitxer dts_comarques_cat_2025.json.
+https://github.com/ArnauInes/geometries_cat_bcn_2024
+https://www.ign.es/web/ign/portal
+Contorns simplificats i projectats per al joc.
+Natural Earth · ne_50m_admin_0_countries, domini públic.
+Banderes · flag-icons 7.3.2, MIT.
+https://creativecommons.org/publicdomain/zero/1.0/
+https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by-sa/2.0/

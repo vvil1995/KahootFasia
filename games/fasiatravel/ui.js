@@ -1,16 +1,7 @@
-import maps from "./geo/maps.js";
-import { regions, stops, by, group } from "./missions.js";
+import { regions, stops } from "./missions.js";
 import { cast, bags, vehicles } from "./characters.js";
 import { load, state as s, pid, person, update, ranking } from "./progress.js";
-import {
-  shuffle,
-  complete,
-  unlocked,
-  stars,
-  accepts,
-  stats,
-} from "./engine.js";
-import { bank, generate, choices, categories } from "./questions.js";
+import { shuffle } from "./engine.js";
 const $ = (q) => document.querySelector(q),
   main = $("main"),
   dialog = $("dialog");
@@ -32,24 +23,15 @@ const button = (title, act, cls = "", attrs = "") =>
 const talk = (who, text) =>
   `<aside>${asset("personatges/" + cast[who][0])}<div><b>${cast[who][1]}</b><br>${text}</div></aside>`;
 const row = (content) => '<div class="row">' + content + "</div>";
-const rating = (t) =>
-  "★".repeat(s.best[t.id]?.stars || 0) +
-  "☆".repeat(3 - (s.best[t.id]?.stars || 0));
 const avatar = () => {
   const a = JSON.parse(sessionStorage.getItem("travelAvatar") || "null");
   return pid && a?.pid === pid && a.image
     ? img(esc(a.image), "Avatar", "avatar")
     : "";
 };
-let timer,
-  trip,
-  round,
+let round,
   level = 0,
-  timed = false,
-  busy = false,
-  filter = "",
-  area = "all",
-  mode = "practice";
+  busy = false;
 const prefs = JSON.parse(localStorage.getItem("ft-options") || "{}");
 function options() {
   document.body.classList.toggle(
@@ -91,8 +73,6 @@ function beep() {
   a.stop(audio.currentTime + 0.15);
 }
 function screen(title, html, back = "world") {
-  clearInterval(timer);
-  clearTimeout(trip);
   main.innerHTML = title
     ? `<nav>${button("‹ Enrere", back)}${asset("interficie/logo", "Fàsia Travel", "logo")}${button("Passaport", "passport")}</nav><h1>${title}</h1>` +
       html
@@ -105,172 +85,6 @@ function cover() {
     `<section class="cover">${asset("interficie/portada", "Fàsia Travel")}${button("JUGAR", "world", "gold")}<small>${pid ? "Hola, " + esc(person.display_name) : "Partida local · sense monedes"}</small></section>`,
   );
 }
-function map(
-  key = "world",
-  highlight = "",
-  interactive = false,
-  allowed = [],
-  labels = false,
-  extra = "",
-) {
-  const svg = Object.entries(maps[key])
-    .sort(([a], [b]) => (a === highlight ? 1 : b === highlight ? -1 : 0))
-    .map(([id, path]) => {
-      const active = interactive && allowed.includes(id);
-      return `<path d="${path}" class="${id === highlight ? "lit" : active ? "active" : ""}" ${active ? `data-act="loc:${id}" tabindex="0" role="button" aria-label="${by(id).name}"` : ""}/>`;
-    })
-    .join("");
-  return `<svg class="map" viewBox="0 0 1000 560" aria-label="Mapa interactiu">${svg}${extra}</svg>`;
-}
-const games = [
-  ["Banderes", "flag", flag(by("fr")) + flag(by("it"))],
-  ["Comunitats", "spain", map("cc", "and")],
-  ["Països", "countries", map("europe", "it")],
-  ["Capitals", "capital", flag(by("fr")) + "<strong>París</strong>"],
-  ["Monuments", "photo", photo(by("fr"))],
-  ["Viatges", "atlas", asset("vehicles/avio")],
-];
-function world() {
-  screen(
-    "Què vols practicar?",
-    '<section class="simple">' +
-      games
-        .map(([name, id, picture]) =>
-          button(
-            "<span>" + picture + "</span>" + name,
-            id === "atlas" ? "atlas" : "quick:" + id,
-          ),
-        )
-        .join("") +
-      "</section>" +
-      row(button("Passaport", "passport") + button("Més opcions", "modes")),
-    "cover",
-  );
-}
-function atlas() {
-  const markers = regions
-    .map((r) => {
-      const x = ((r.x + 180) * 1000) / 360,
-        y = ((90 - r.y) * 560) / 180;
-      const [dx, dy] = [
-        [-59, -12],
-        [4, 43],
-        [34, -25],
-        [0, 0],
-        [0, 0],
-        [0, 0],
-        [0, 0],
-        [0, 0],
-        [0, -20],
-      ][r.r];
-      return `<g data-act="region:${r.r}" transform="translate(${x} ${y})"><line x2="${dx}" y2="${dy}" stroke="#003653" stroke-width="3"/><circle r="4" fill="#003653"/><circle cx="${dx}" cy="${dy}" stroke="#fff" stroke-width="3" r="25" fill="${unlocked(s, r.r) ? "#ffbb30" : "#b0c9d3"}"/><text x="${dx}" y="${dy + 8}">${r.r + 1}</text></g>`;
-    })
-    .join("");
-  screen(
-    "Atles de viatges",
-    avatar() +
-      talk(
-        "hulk",
-        s.visits.length
-          ? "Aconsegueix 8 encerts de 10. Cada ruta superada et dona un bitllet."
-          : "Benvingut a l’agència! Comença a Madrid. Obre la fitxa i prepara el teu primer viatge.",
-      ) +
-      `<div class="atlas"><section>${map("world", "", false, [], false, markers)}${row(button(asset("interficie/passaport") + "Passaport", "passport", "tool") + button(asset("maletes/" + s.bag) + "Maleta", "bag", "tool") + button("Altres reptes", "modes") + button("Rànquing", "rank"))}</section><section class="regions">${regions.map((r) => button(asset("guies/" + r.guide + "-" + r.id) + `<span>${r.r + 1}. ${r.name}<small>${!r.map ? "Pròximament " + r.intro : unlocked(s, r.r) ? group(r.r).filter((t) => s.best[t.id]?.stars).length + " / " + group(r.r).length : "Completa " + regions[r.r - 1].name}</small></span>`, "region:" + r.r, "dest", unlocked(s, r.r) ? "" : "disabled")).join("")}</section></div>`,
-    "world",
-  );
-}
-function region(i) {
-  const r = regions[i];
-  if (!unlocked(s, i))
-    return popup(
-      r.map ? "Completa " + regions[i - 1].name : "Pròximament · " + r.name,
-    );
-  const list = group(i);
-  const earned = list.filter((t) => s.best[t.id]?.stars).length;
-  const greeting = complete(s, i)
-    ? "Ja tens el segell! Torna a les parades per aconseguir les tres estrelles."
-    : earned
-      ? "Següent missió: " +
-        list[earned].name +
-        ". Explora la fitxa i troba el record."
-      : r.intro;
-  screen(
-    r.name,
-    `<aside>${asset("guies/" + r.guide + "-" + r.id)}<div>${greeting}</div></aside>` +
-      talk(
-        "pilot",
-        "El primer bitllet de cada etapa és teu. Supera cada missió per obrir la següent ruta.",
-      ) +
-      '<div class="cards">' +
-      list
-        .map((t, j) =>
-          button(
-            photo(t) +
-              `<b>${t.name}</b><small>${vehicles[transport(t)]} · ${rating(t)}</small>`,
-            "trip:" + t.id,
-            "card",
-            j && !s.best[list[j - 1].id]?.stars ? "disabled" : "",
-          ),
-        )
-        .join("") +
-      "</div>",
-  );
-}
-function transport(t) {
-  const origin = by(s.history.at(-1)) || by("bcn");
-  if (origin.id === "bal" || t.id === "bal")
-    return ["tar", "bcn"].includes(origin.id) || ["tar", "bcn"].includes(t.id)
-      ? "vaixell"
-      : "avio";
-  if (Math.abs(origin.x - t.x) > 15 || Math.abs(origin.y - t.y) > 11)
-    return "avio";
-  return t.vehicle;
-}
-function travel(t) {
-  const list = group(t.r),
-    idx = list.indexOf(t);
-  if (!unlocked(s, t.r) || (idx && !s.best[list[idx - 1].id]?.stars)) return;
-  const origin = by(s.history.at(-1)) || by("bcn");
-  const x = (v) => ((v.x + 180) * 1000) / 360,
-    y = (v) => ((90 - v.y) * 560) / 180;
-  const a = x(origin),
-    b = y(origin),
-    c = x(t),
-    d = y(t),
-    w = Math.max(40, Math.abs(a - c) + 32, Math.abs(b - d) * 2 + 36);
-  const line = `M${a} ${b} Q${(a + c) / 2} ${Math.min(b, d) - w * 0.12} ${c} ${d}`;
-  const route = map(
-    "route",
-    "",
-    false,
-    [],
-    false,
-    `<path class="route" d="${line}"/><circle cx="${c}" cy="${d}" r="1.5" fill="#fdaf12"/><image href="assets/vehicles/${transport(t)}.webp" width="12" height="9" x="-6" y="-5"><animateMotion dur="1.9s" fill="freeze" path="${line}"/></image>`,
-  ).replace(
-    "0 0 1000 560",
-    [(a + c - w) / 2, (b + d - w * 0.56) / 2, w, w * 0.56].join(" "),
-  );
-  if (document.body.classList.contains("still") || t.id === origin.id)
-    return arrive(t);
-  screen(
-    vehicles[transport(t)],
-    talk("pilot", origin.name + " → " + t.name + " · Ruta orientativa") +
-      '<div class="narrow">' +
-      route +
-      "</div>" +
-      button("Salta el viatge", "arrive:" + t.id),
-    "region:" + t.r,
-  );
-  trip = setTimeout(() => act("arrive", t.id), 2150);
-}
-async function arrive(t) {
-  clearTimeout(trip);
-  await update((p) => {
-    if (!p.visits.includes(t.id)) p.visits.push(t.id);
-    if (p.history.at(-1) !== t.id) p.history = [...p.history, t.id].slice(-30);
-  });
-  sheet(t);
-}
 const select = (id, items, val) =>
   `<select aria-label="${id}" id="${id}">${Object.entries(items)
     .map(
@@ -278,38 +92,6 @@ const select = (id, items, val) =>
         `<option value="${key}" ${key == val ? "selected" : ""}>${l}</option>`,
     )
     .join("")}</select>`;
-const difficulty = () =>
-  select("Dificultat", ["Fàcil", "Mitjana", "Difícil"], level) +
-  `<label><input id="temps" type="checkbox" ${timed ? "checked" : ""}> Contrarellotge · 3 min</label>`;
-function sheet(t, practice = false) {
-  const r = regions[t.r];
-  const destination =
-    t.r === 2 ? t.name : t.r === 1 ? "Catalunya · Espanya" : "Espanya";
-  screen(
-    t.name,
-    '<section class="narrow">' +
-      (t.r === 2 ? flag(t) + "<h2>Capital · " + t.capital + "</h2>" : "") +
-      map(r.map, t.id) +
-      "</section>" +
-      row(
-        difficulty() +
-          button(
-            "Comença · 10 proves",
-            (practice ? "free:" : "start:") + t.id,
-            "gold",
-          ),
-      ),
-    practice ? "modes" : "region:" + t.r,
-  );
-}
-function passport() {
-  let v = stats(s),
-    total = Object.values(s.best).reduce((a, b) => a + b.stars, 0);
-  screen(
-    "Passaport de l’explorador",
-    `<article class="paper"><section>${avatar()}<h2>${esc(person.display_name)}</h2><b>${Math.round((v.gifts / stops.length) * 100)}% · ${total} / 42 ★</b><p>${v.visits} visites diferents · ${v.master} dominis<br>${s.correct} encerts inicials de ${s.total} · ${s.rounds} reptes</p><p>★ 8 encerts · ★★ 9 encerts<br>★★★ 10 encerts sense pistes</p><div class="stamps">${regions.map((r) => asset("segells/" + r.id, r.name, complete(s, r.r) ? "" : "locked")).join("")}</div></section><section><h2>Quadern de ruta</h2>${stops.map((t) => `<div class="stamp ${s.best[t.id]?.stars ? "" : "pending"}">${flag(t)}${t.name} · ${!s.visits.includes(t.id) ? "Pendent" : rating(t) + " " + (s.best[t.id]?.score ?? 0) + "/10"}</div>`).join("")}</section></article><p>Últims viatges · ${s.history.map((id) => by(id).name).join(" → ") || "Cap encara"}</p>`,
-  );
-}
 function bag(r = "all", preview = s.bag) {
   const gifts = stops.filter(
     (t) => (r === "all" || t.r == r) && s.best[t.id]?.stars,
@@ -331,365 +113,533 @@ function bag(r = "all", preview = s.bag) {
       )}</section></div><h2>Records de viatge</h2>${select("Records", { all: "Totes les regions", 0: "Espanya", 1: "Catalunya", 2: "Europa" }, r)}<div class="cards">${gifts.map((t) => `<article class="card">${photo(t)}<h3>${t.gift} · ${t.name}</h3>${t.story}</article>`).join("") || "Supera missions per obtenir records."}</div>`,
   );
 }
-function modes() {
-  const targets = stops.filter((t) => area === "all" || area === t.id);
-  const cats = Object.fromEntries(
-    targets.flatMap(bank).map((q) => [q.cat, categories[q.cat]]),
-  );
-  if (!cats[filter]) filter = "";
-  screen(
-    "Laboratori de viatges",
-    talk(
-      "cam",
-      "Practica sense gastar bitllets. Els encerts de pràctica no donen monedes.",
-    ) +
-      `<section class="panel"><h2>Pràctica lliure</h2>${row(select("Territori", { all: "Tots els territoris", ...Object.fromEntries(stops.map((t) => [t.id, t.name])) }, area) + select("Disciplina", { "": "Totes les proves", ...cats }, filter))}${row(difficulty())}${row(button("Practica", "practice", "gold") + (area !== "all" ? button("Fitxa", "study:" + area) : ""))}</section>` +
-      row(
-        button("País misteriós", "daily") +
-          button("On som?", "where") +
-          button(
-            "Repàs · " +
-              s.mistakes.filter((k) => {
-                const [id, c] = k.split(".");
-                return by(id) && bank(by(id)).some((q) => q.cat === c);
-              }).length,
-            "review",
-            "",
-            s.mistakes.filter((k) => {
-              const [id, c] = k.split(".");
-              return by(id) && bank(by(id)).some((q) => q.cat === c);
-            }).length
-              ? ""
-              : "disabled",
-          ),
-      ),
-  );
-}
-function daily(guess) {
-  const date = new Date().toISOString().slice(0, 10),
-    pool = group(2);
-  const t = pool[Math.floor(Date.parse(date) / 86400000) % pool.length];
-  const today = s.day?.date === date ? s.day : { date, n: 1 };
-  const clues = [
-    flag(t),
-    map("europe", t.id),
-    t.capital,
-    t.name[0] + "…",
-    t.name,
+import {
+  games,
+  sections,
+  plans,
+  passed,
+  openLevel,
+  earned,
+  score,
+  record,
+  items,
+  answers,
+  makeQuestion,
+  correct,
+  regions2,
+} from "./academy.js";
+import { board, mount, location } from "./puzzle.js";
+const labels = ["Fàcil", "Mitjana", "Difícil"];
+const stamp = (key) =>
+  key === "world" ? asset("interficie/logo") : asset("segells/" + key);
+let game,
+  section,
+  plan,
+  practice = false,
+  tab = "flags";
+function world() {
+  const art = [
+    flag({ flag: "fr" }) + flag({ flag: "es" }) + flag({ flag: "it" }),
+    photo({ id: "fr" }),
+    asset("vehicles/avio"),
+    asset("guies/linx-espanya"),
+    asset("guies/ruc-catalunya"),
+    photo({ id: "it" }),
+    asset("guies/pingui-antartida"),
+    asset("personatges/camaleo-fotograf"),
   ];
-  if (guess && today.score == null) {
-    return update((p) => {
-      if (p.day?.date === date && p.day.score != null) return;
-      p.day = { date, n: today.n };
-      if (guess === t.id) {
-        p.solved++;
-        p.day.score = 6 - today.n;
-      } else if (today.n === 5) p.day.score = 0;
-      else p.day.n++;
-    }).then(() => daily());
-  }
   screen(
-    "País misteriós",
-    talk("cam", "Una pista més per cada intent. Tens cinc intents avui.") +
-      `<div class="panel">${clues
-        .slice(0, today.n)
-        .map(
-          (v, i) =>
-            "<p>" +
-            ["Bandera", "Mapa", "Capital", "Primera lletra", "País"][i] +
-            " · " +
-            v +
-            "</p>",
+    "Acadèmia geogràfica",
+    talk("hulk", "Tria un joc. Pots començar per on vulguis!") +
+      '<section class="academy">' +
+      Object.entries(games)
+        .map(([id, title], i) =>
+          button("<span>" + art[i] + "</span>" + title, "game:" + id),
         )
-        .join(
-          "",
-        )}${today.score != null ? flag(t) + "<h2>" + t.name + " · " + today.score + " / 5 punts</h2>Torna demà!" : row((level ? pool : [t, pool[(pool.indexOf(t) + 1) % pool.length]].sort((a, b) => a.name.localeCompare(b.name))).map((v) => button(v.name, "guess:" + v.id)).join(""))}</div>`,
-    "modes",
+        .join("") +
+      "</section>" +
+      row(
+        button(
+          asset("interficie/passaport") + "Passaport",
+          "passport",
+          "tool",
+        ) + button(asset("maletes/" + s.bag) + "Maleta", "bag", "tool"),
+      ),
+    "cover",
   );
 }
-function begin(deck, t = null, practice = false) {
-  if (!deck.length) return modes();
+function hub() {
+  screen(
+    games[game],
+    talk(
+      game === "mystery" || game === "photos" ? "cam" : "pilot",
+      game === "mystery"
+        ? "Descobreix el país amb cinc pistes o menys."
+        : "Tria una destinació o una activitat.",
+    ) +
+      '<section class="cards">' +
+      sections(game)
+        .map((x) =>
+          button(
+            stamp(x.region) +
+              "<b>" +
+              x.name +
+              "</b><small>" +
+              x.levels.filter((l) => passed(s, l)).length +
+              " / " +
+              x.levels.length +
+              "</small>",
+            "section:" + x.id,
+            "card",
+          ),
+        )
+        .join("") +
+      "</section>",
+  );
+}
+function guide(key) {
+  const r = regions.find((x) => x.id === key);
+  return r
+    ? asset("guies/" + r.guide + "-" + key)
+    : asset("personatges/colom-pilot");
+}
+function levels() {
+  const list = section.levels;
+  screen(
+    section.name,
+    "<aside>" +
+      guide(section.region) +
+      "<div>Tria la dificultat. Practicar no canvia els segells.</div></aside>" +
+      row(
+        select("Dificultat", labels, level) +
+          (section.type === "mystery"
+            ? ""
+            : button(
+                practice ? "Pràctica lliure ✓" : "Pràctica lliure",
+                "toggle",
+                practice ? "gold" : "",
+              )),
+      ) +
+      '<section class="cards">' +
+      list
+        .map((l) => {
+          const saved = s.academy?.runs?.[l.id + "." + level];
+          const best = s.academy?.best[l.id]?.[level],
+            ok = practice || openLevel(s, l);
+          return button(
+            (section.type === "mystery"
+              ? "Practica"
+              : section.type === "daily"
+                ? "Avui"
+                : l.name) +
+              "<small>" +
+              (game === "mystery" ? "1 país" : l.ids.length + " activitats") +
+              "</small><strong>" +
+              ("★".repeat(best?.[1] || 0) || "☆☆☆") +
+              "</strong><small>" +
+              (!ok
+                ? "Bloquejat"
+                : saved && !practice
+                  ? "Continua · " + saved.index + " / " + l.ids.length
+                  : best
+                    ? "Millor marca · " +
+                      best[0] +
+                      "%" +
+                      (best[2] != null ? " · " + best[2] + " punts" : "")
+                    : passed(s, l)
+                      ? "Superat"
+                      : "Comença") +
+              "</small>",
+            "start:" + l.id,
+            "card",
+            ok ? "" : "disabled",
+          );
+        })
+        .join("") +
+      "</section>" +
+      row(
+        button(
+          "Repassa els errors",
+          "review",
+          "",
+          list.some((l) => s.academy?.errors[l.id]?.length) ? "" : "disabled",
+        ),
+      ),
+    "hub",
+  );
+}
+function passport() {
+  const list = sections(tab).filter((x) => x.type !== "mystery");
+  const all = list.flatMap((x) => x.levels);
+  const n = all.filter((l) => passed(s, l)).length;
+  screen(
+    "Passaport · " + esc(person.display_name),
+    avatar() +
+      row(
+        Object.entries(games)
+          .map(([id, title]) =>
+            button(title, "tab:" + id, tab === id ? "gold" : ""),
+          )
+          .join(""),
+      ) +
+      "<p>" +
+      n +
+      " / " +
+      all.length +
+      " grups · " +
+      Math.round((100 * n) / all.length) +
+      "% · " +
+      all.reduce((a, l) => a + earned(s, l), 0) +
+      ' ★</p><div class="cards">' +
+      list
+        .map((x) => {
+          const done = passed(s, x.levels.at(-1));
+          return (
+            '<article class="card"><div class="' +
+            (done ? "" : "locked") +
+            '">' +
+            stamp(x.region) +
+            "</div><b>" +
+            games[tab] +
+            " · " +
+            x.name +
+            "</b><p>" +
+            (done ? "Segell aconseguit" : "Segell bloquejat") +
+            "</p>" +
+            x.levels
+              .map((l) => {
+                const best = s.academy?.best[l.id] || {};
+                const d = labels.filter((_, i) => best[i]?.[1]).at(-1);
+                return (
+                  "<small>" +
+                  l.name +
+                  " · " +
+                  (d || "Pendent") +
+                  " · " +
+                  earned(s, l) +
+                  " ★ · " +
+                  (s.academy?.attempts[l.id] || 0) +
+                  " intents</small>"
+                );
+              })
+              .join("") +
+            "</article>"
+          );
+        })
+        .join("") +
+      "</div><details><summary>Viatges anteriors</summary>" +
+      stops.map((t) => t.name + " " + rating(t)).join(" · ") +
+      "</details>",
+  );
+}
+function start(l, review = false) {
+  if (!review && !practice && !openLevel(s, l)) return;
+  plan = l;
+  const type = section.type,
+    daily = type === "daily",
+    mystery = daily || type === "mystery";
+  const day = new Date().toISOString().slice(0, 10);
+  const key = l.id + "." + level + (daily ? day : "");
+  const free = review || practice || type === "mystery";
+  if (daily && !free && s.academy?.day === day)
+    return popup("Avui ja has jugat. Torna demà o practica lliurement.");
+  let ids = review
+    ? [...s.academy.errors[l.id]]
+    : mystery
+      ? [
+          daily
+            ? l.ids[Math.floor(Date.parse(day) / 86400000) % l.ids.length]
+            : shuffle(l.ids)[0],
+        ]
+      : l.ids;
+  if (section.type === "build" && section.region === "world")
+    ids = [...ids].sort((a, b) => items[a].r.localeCompare(items[b].r));
+  const saved = !free && s.academy?.runs?.[key];
   round = {
-    deck,
-    count: deck.length,
-    t,
-    practice,
+    ids,
+    key,
+    review,
+    free,
+    mystery,
+    day,
     index: 0,
     right: 0,
     hints: 0,
     wrong: [],
-    reviewed: 0,
-    results: {},
-    deadline: timed ? Date.now() + 180000 : 0,
+    clue: 0,
+    ...saved,
   };
   ask();
 }
-const locationButton = (q, a) =>
-  button(
-    q.mode === "flags"
-      ? flag(
-          stops.find((t) => t.name === a),
-          "Bandera " + (round.opts.indexOf(a) + 1),
-        )
-      : a,
-    "answer:" + round.opts.indexOf(a),
-    "choice",
-  );
+function checkpoint(p, finish = false) {
+  const a = (p.academy ??= { best: {}, errors: {}, paid: [], attempts: {} });
+  a.runs ??= {};
+  if (finish) delete a.runs[round.key];
+  else {
+    const { index, right, hints, wrong, clue, miss } = round;
+    a.runs[round.key] = { index, right, hints, wrong: [...wrong], clue, miss };
+  }
+}
 function ask() {
   const r = round,
-    q = r.deck[r.index],
-    t = q.t;
-  r.q = q;
+    t = items[r.ids[r.index]];
+  r.t = t;
   r.lock = false;
-  r.help = false;
-  r.opts = choices(q, level);
-  const onMap = ["map", "drag"].includes(q.mode);
-  const ids = group(t.r)
-    .filter((v) => level === 2 || r.opts.includes(v.name))
-    .map((v) => v.id);
-  let visual = "";
-  if (q.mode === "photo") visual = photo(t);
-  if (q.mode === "flag") visual = flag(t);
-  if (q.cat === "map")
-    visual = map(regions[t.r].map, onMap ? "" : t.id, onMap, ids);
-  const write = q.mode === "write" && level === 2;
-  let controls = write
-    ? '<form><input aria-label="Resposta" required autocomplete="off" placeholder="Escriu aquí"><button>Comprova</button></form>'
-    : onMap
-      ? (q.mode === "drag"
-          ? '<button id="drag" draggable="true">' + t.name + "</button>"
-          : "") +
-        (level === 0 ? "<p>Zones verdes · " + r.opts.join(" o ") + "</p>" : "")
-      : row(r.opts.map((a) => locationButton(q, a)).join(""));
-  if (q.cat === "capital") visual = flag(t);
-  if (q.cat === "map" && level === 2 && onMap)
-    visual = visual.replaceAll('class="active"', 'class="active mute"');
-  const back =
-    mode === "quick"
-      ? "world"
-      : r.t && !r.practice
-        ? "sheet:" + r.t.id
-        : "modes";
-  screen(
-    (r.index >= r.count
-      ? "Repàs"
-      : "Prova " + (r.index + 1) + " / " + r.count) +
-      " · " +
-      r.right +
-      " encerts",
-    `<section class="quiz"><b id="clock"></b>${talk(q.cat === "photo" ? "cam" : q.cat === "map" ? "owl" : "hulk", q.prompt)}<div id="visual">${visual}</div><div id="response">${controls}<p>${button("Pista · " + (2 - r.hints), "hint", "", r.hints >= 2 ? "disabled" : "")}</p><div id="hint"></div></div></section>`,
-    back,
-  );
-  if (r.deadline && r.index < r.count)
-    timer = setInterval(() => {
-      const left = Math.ceil((r.deadline - Date.now()) / 1000);
-      $("#clock").textContent = left + " s";
-      if (left <= 0) act("timeout");
-    }, 300);
-  const drag = $("#drag");
-  if (drag) {
-    drag.ondragstart = (e) => e.dataTransfer.setData("text/plain", t.name);
-    drag.onpointerdown = (e) => {
-      if (e.pointerType === "mouse") return;
-      drag.setPointerCapture(e.pointerId);
-    };
-    drag.onpointermove = (e) => {
-      if (drag.hasPointerCapture(e.pointerId)) {
-        drag.style.translate = "none";
-        const box = drag.getBoundingClientRect();
-        drag.style.translate =
-          e.clientX -
-          box.x -
-          box.width / 2 +
-          "px " +
-          (e.clientY - box.y - box.height / 2) +
-          "px";
-      }
-    };
-    drag.onpointerup = (e) => {
-      drag.style.translate = "none";
-      const a = document.elementFromPoint(e.clientX, e.clientY)?.dataset.act;
-      if (a?.startsWith("loc:")) act(...a.split(":"));
-    };
-  }
-}
-function hint() {
-  const r = round,
-    q = r.q;
-  if (r.lock || r.help || r.hints >= 2) return;
-  r.help = true;
-  r.hints++;
-  const text =
-    q.cat === "map"
-      ? "Mira la zona daurada."
-      : q.mode === "flags"
-        ? "Compara la forma i els colors."
-        : "Comença per «" + q.answer.slice(0, 2) + "…»";
-  $("#hint").innerHTML =
-    text +
-    (q.cat === "map"
-      ? map(regions[q.t.r].map, q.t.id)
-      : q.mode === "flags"
-        ? flag(q.t)
-        : "");
-  $("#response p button").disabled = true;
-}
-async function answer(value) {
-  const r = round;
-  if (!r || r.lock) return;
-  clearInterval(timer);
-  r.lock = true;
-  $("#response").inert = true;
-  const q = r.q,
-    ok = accepts(value, q.answer),
-    first = r.index < r.count;
-  if (ok) {
-    beep();
-    if (first) r.right++;
-    else r.reviewed++;
-  } else if (first) r.wrong.push(q);
-  r.results[q.key] = (r.results[q.key] ?? true) && ok;
-  if (
-    !ok ||
-    (q.cat === "flag" && !s.flags.includes(q.t.id)) ||
-    (q.cat === "capital" && !s.capitals.includes(q.t.id)) ||
-    s.mistakes.includes(q.key)
-  ) {
-    await update((p) => {
-      if (!ok && !p.mistakes.includes(q.key)) p.mistakes.push(q.key);
-      if (ok && first && r.results[q.key]) {
-        p.mistakes = p.mistakes.filter((k) => k !== q.key);
-        const list =
-          q.cat === "flag" ? p.flags : q.cat === "capital" ? p.capitals : null;
-        if (list && !list.includes(q.t.id)) list.push(q.t.id);
-      }
+  const q = (r.q = makeQuestion(plan, t, level, r.index));
+  const build = q.mode === "build",
+    loc = q.mode === "locate";
+  let visual = "",
+    prompt = q.prompt;
+  if (build || q.mode === "identify")
+    visual = board(t, {
+      active: r.ids,
+      done: r.ids.slice(0, r.index),
+      d: level,
+      highlight: !build,
+      build,
     });
+  if (build)
+    prompt =
+      level === 2
+        ? "Arrossega la peça al mapa."
+        : "Arrossega la peça · " + t.name;
+  if (q.mode === "chooseFlag") visual = "<h2>" + t.name + "</h2>";
+  if (q.mode === "flags" || (q.mode === "capital" && t.flag)) visual = flag(t);
+  if (q.mode === "capital" && !t.flag) visual = board(t, { highlight: true });
+  if (t.file) visual = photo({ id: t.file });
+  if (loc || q.mode === "land") visual += location(t, !loc);
+  if (r.mystery) {
+    prompt = "Quin país és? · " + (5 - r.clue) + " punts";
+    const clues = [
+      regions2[t.r],
+      '<div class="partial">' + flag(t) + "</div>",
+      board(t, { highlight: true }),
+      answers(t)[0],
+      flag(t),
+    ];
+    visual = clues.slice(0, r.clue + 1).join(" ");
   }
-  if (r.index === r.count - 1) r.deck.push(...shuffle(r.wrong));
-  $("#response").inert = false;
-  $("#visual").innerHTML = "";
-  $(" .quiz aside").remove();
-
-  $("#response").innerHTML =
-    `<article class="feedback"><h2>${ok ? "Molt bé!" : "Ho repassarem"}</h2><h2>${q.answer}</h2>${q.cat === "capital" ? "<p>" + q.why + "</p>" : ""}${q.cat === "photo" ? photo(q.t) : ""}${q.cat === "map" ? map(regions[q.t.r].map, q.t.id) : q.cat === "flag" ? flag(q.t) : ""}${button("Torna a llegir", "repeat")}${button(r.index + 1 === r.deck.length ? "Resultat" : "Continua", "next", "gold")}</article>`;
-  $("#response").scrollIntoView({ block: "nearest" });
+  const mapControls = row(
+    button("−", "noop", "", 'id="minus" aria-label="Allunya"') +
+      button("+", "noop", "", 'id="plus" aria-label="Apropa"') +
+      (build && level === 0
+        ? button("Centra", "noop", "", 'id="focusPiece"')
+        : ""),
+  );
+  if (build || loc || q.mode === "identify") {
+    const i = visual.indexOf("<svg");
+    visual =
+      visual.slice(0, i) +
+      '<div class="viewport">' +
+      visual.slice(i) +
+      "</div>" +
+      mapControls;
+  }
+  let controls =
+    level === 2
+      ? '<form><input required aria-label="Resposta" autocomplete="off" placeholder="Escriu aquí"><button>Comprova</button></form>'
+      : row(
+          q.options
+            .map((a, i) =>
+              button(
+                q.mode === "chooseFlag"
+                  ? flag(
+                      Object.values(items).find((v) => v.flag && v.name === a),
+                      "Bandera " + (i + 1),
+                    )
+                  : a,
+                "answer:" + i,
+                "choice",
+              ),
+            )
+            .join(""),
+        );
+  if (q.mode === "photoMatch" || q.mode === "match") {
+    if (q.mode === "photoMatch") {
+      r.pairs = shuffle(q.options);
+      controls =
+        r.pairs
+          .map((a, i) =>
+            row(
+              items[
+                Object.keys(items).find(
+                  (k) => items[k].country && items[items[k].country].name === a,
+                )
+              ].name + select("pair" + i, { "-1": "Tria…", ...q.options }, -1),
+            ),
+          )
+          .join("") + button("Comprova", "pairs");
+    } else {
+      r.pairs = shuffle(q.options);
+      controls =
+        r.pairs
+          .map((a, i) =>
+            row(
+              Object.values(items).find(
+                (v) => v.r === t.r && answers(v)[0] === a,
+              ).name + select("pair" + i, { "-1": "Tria…", ...q.options }, -1),
+            ),
+          )
+          .join("") + button("Comprova", "pairs");
+    }
+  }
+  if (build)
+    controls =
+      '<div class="tray"><div id="detail"></div><div id="piece"></div></div><p id="status">' +
+      (r.miss ? "Torna-ho a provar." : "") +
+      "</p>";
+  if (loc) controls = "";
+  if (r.mystery && r.clue < 4) controls += button("Una altra pista", "clue");
+  screen(
+    section.name + " · " + (r.index + 1) + " / " + r.ids.length,
+    '<section class="quiz">' +
+      talk(t.file || r.mystery ? "cam" : "owl", prompt) +
+      '<div id="visual">' +
+      visual +
+      '</div><div id="response">' +
+      controls +
+      "</div></section>",
+    "levels",
+  );
+  if (build || loc || q.mode === "identify")
+    mount(
+      t,
+      build,
+      level,
+      (ok) => act("result", ok),
+      () => {
+        $("#status").textContent = "Gairebé! Torna a arrossegar la peça.";
+        if (!r.miss) {
+          r.miss = true;
+          if (!r.free)
+            update((p) => checkpoint(p)).catch(() =>
+              popup("No s’ha pogut desar."),
+            );
+        }
+      },
+    );
 }
-async function finish() {
+async function result(ok) {
   const r = round,
     t = r.t,
-    n = r.right,
-    k = stars((n * 10) / r.count, r.hints),
-    campaign = t && !r.practice;
-  const coins = await update((p) => {
-    p.rounds++;
-    p.correct += n;
-    p.total += r.count;
-    if (campaign) {
-      const old = p.best[t.id] || { score: 0, stars: 0 };
-      p.best[t.id] = {
-        score: Math.max(n, old.score),
-        stars: Math.max(k, old.stars),
-      };
-    }
-  });
-  const success = campaign && k;
-  const next = success && stops[stops.indexOf(t) + 1];
+    q = r.q;
+  if (r.lock) return;
+  if (!ok && r.mystery && r.clue < 4) {
+    r.miss = true;
+    return clue();
+  }
+  r.lock = true;
+  const first = ok && !r.miss;
+  if (first) r.right++;
+  else r.wrong.push(t.id);
+  if (ok) beep();
+  r.index++;
+  r.miss = false;
+  const last = r.index === r.ids.length;
+  const mark = score(r.right, r.ids.length, r.hints);
+  if (r.mystery) mark.push(ok ? 5 - r.clue : 0);
+  let coins = 0;
+  if (!r.free || (r.review && last))
+    coins = await update((p) => {
+      if (!r.free) checkpoint(p, last);
+      if (last) {
+        record(p, plan, level, mark, r.wrong, r.review);
+        if (section.type === "daily" && !r.review) p.academy.day = r.day;
+      }
+    });
+  r.mark = mark;
+  r.coins = coins;
+  if (q.mode !== "build")
+    $("#visual").innerHTML =
+      q.mode === "locate" || q.mode === "land"
+        ? location(t, true)
+        : section.type === "flags"
+          ? flag(t)
+          : t.file
+            ? photo({ id: t.file })
+            : t.path
+              ? board(t, { highlight: true })
+              : "";
+  let explanation =
+    section.type === "caps"
+      ? t.name + " · " + answers(t).join(" / ")
+      : t.file
+        ? t.name + " · " + t.city + " · " + items[t.country].name
+        : t.name;
+  if (q.mode === "photoMatch" || q.mode === "match") {
+    explanation = r.pairs
+      .map((a) => {
+        const v = Object.values(items).find((v) =>
+          q.mode === "photoMatch"
+            ? v.country && items[v.country].name === a
+            : v.r === t.r && answers(v)[0] === a,
+        );
+        return v.name + " · " + a;
+      })
+      .join("<br>");
+  }
+  $("#response").innerHTML =
+    '<div class="feedback"><b>' +
+    (ok ? "Molt bé!" : "Ho repassarem.") +
+    "</b><h2>" +
+    explanation +
+    "</h2>" +
+    button(last ? "Resultat" : "Continua", "next", "gold") +
+    "</div>";
+  $("#response").scrollIntoView({ block: "nearest" });
+}
+async function clue() {
+  round.clue++;
+  round.hints++;
+  if (!round.free) await update((p) => checkpoint(p));
+  ask();
+}
+function finish() {
+  const r = round,
+    [pct, n, points] = r.mark;
+  const seal = !r.free && plan.final && n;
   screen(
-    n + " / " + r.count + " encerts",
-    `<section class="panel"><h2>${"★".repeat(k) + "☆".repeat(3 - k)}</h2><p>Repàs · ${r.reviewed} / ${r.wrong.length} · Pistes · ${r.hints}</p>${success ? asset("maletes/" + s.bag, "", "mini") + "<h2>" + t.gift + "</h2>" + t.story + "<p>Bitllet de ruta disponible" + (coins ? " · +1 moneda" : "") + "</p>" + (complete(s, t.r) ? asset("segells/" + regions[t.r].id, "Segell regional", "large") : "") : campaign ? "Calen 8 encerts inicials. Torna a mirar la fitxa." : "Pràctica completada."}</section>` +
+    "Resultat",
+    (!r.free && n && !document.body.classList.contains("still")
+      ? asset("vehicles/" + Object.keys(vehicles)[plan.i % 4], "", "flight")
+      : "") +
+      '<section class="panel"><h2>' +
+      r.right +
+      " / " +
+      r.ids.length +
+      " encerts inicials · " +
+      pct +
+      "%</h2><h2>" +
+      "★".repeat(n) +
+      "☆".repeat(3 - n) +
+      "</h2>" +
+      (r.mystery ? points + " punts · " : "") +
+      (r.free
+        ? "Entrenament"
+        : n
+          ? "Repte superat!"
+          : "Pots tornar-ho a provar.") +
+      (r.coins ? " · +1 moneda" : "") +
+      (seal
+        ? '<div class="award">' +
+          stamp(section.region) +
+          "</div>" +
+          games[game] +
+          " · " +
+          section.name
+        : "") +
+      "</section>" +
       row(
-        button("Torna-hi", "retry") +
-          (next
-            ? button("Bitllet · " + next.name, "trip:" + next.id, "gold")
-            : "") +
-          button(
-            campaign ? "Rutes" : "Altres reptes",
-            campaign ? "region:" + t.r : mode === "quick" ? "world" : "modes",
-            "gold",
-          ),
+        button("Nivells", "levels") +
+          button("Passaport", "tab:" + game, "gold"),
       ),
+    "levels",
   );
-}
-async function rank() {
-  const rows = await ranking();
-  screen(
-    "Territoris dominats",
-    '<section class="panel">Tres estrelles per territori. Mateixa puntuació, mateixa posició.' +
-      rows
-        .map(
-          (v) =>
-            "<p>" +
-            (1 + rows.filter((x) => +x.master > +v.master).length) +
-            ". " +
-            esc(v.display_name) +
-            " · " +
-            Number(v.master) +
-            "</p>",
-        )
-        .join("") +
-      (rows.length ? "" : "Encara no hi ha dominis.") +
-      "</section>",
-  );
-}
-let quick;
-function launch(action, id) {
-  if (action === "quick") {
-    mode = action;
-    quick = id;
-    level = 0;
-    timed = false;
-    const category = ["countries", "spain"].includes(id) ? "map" : id;
-    const targets = id === "photo" ? stops : group(id === "spain" ? 0 : 2);
-    const pool = shuffle(
-      targets
-        .flatMap(bank)
-        .filter(
-          (q) =>
-            q.cat === category &&
-            q.mode !== "highlight" &&
-            q.mode !== "country" &&
-            q.mode !== "flags",
-        ),
-    );
-    const deck = pool.slice(0, 5);
-    if (deck.length < 5) deck.push(pool[0]);
-    return begin(deck, null, true);
-  }
-
-  mode = action;
-  const t = by(id);
-  if (action === "review") {
-    const concepts = shuffle(
-      shuffle(s.mistakes)
-        .flatMap((k) => {
-          const [key, cat] = k.split(".");
-          return by(key)
-            ? shuffle(bank(by(key)).filter((q) => q.cat === cat))
-            : [];
-        })
-        .filter(Boolean),
-    );
-    if (!concepts.length) return modes();
-    return begin(
-      Array.from({ length: 10 }, (_, i) => concepts[i % concepts.length]),
-      null,
-      true,
-    );
-  }
-  if (action === "where") return begin(generate(stops, "photo", 5), null, true);
-  if (t) {
-    const deck =
-      action === "free" ? generate([t], filter) : generate(group(t.r));
-    if (action === "start") deck[0] = bank(t)[0];
-    return begin(deck, t, action === "free");
-  }
-  begin(generate(area === "all" ? stops : [by(area)], filter), null, true);
 }
 async function act(a, id) {
   if (busy) return;
   busy = true;
   try {
-    const t = by(id);
     switch (a) {
       case "close":
         return dialog.close();
@@ -697,70 +647,59 @@ async function act(a, id) {
         return cover();
       case "world":
         return world();
-      case "region":
-        return region(+id);
-      case "atlas":
-        return atlas();
-      case "quick":
-        return launch(a, id);
-      case "trip":
-      case "go":
-        return await travel(t);
-      case "arrive":
-        return await arrive(t);
-      case "sheet":
-      case "study":
-        return sheet(t, a === "study");
-      case "passport":
-        return passport();
+      case "game":
+        game = id;
+        practice = false;
+        return hub();
+      case "hub":
+        return hub();
+      case "section":
+        section = sections(game).find((x) => x.id === id);
+        return levels();
+      case "levels":
+        return levels();
+      case "toggle":
+        practice = !practice;
+        return levels();
+      case "start":
+        return start(plans[id]);
+      case "review":
+        return start(
+          section.levels.find((l) => s.academy.errors[l.id]?.length),
+          true,
+        );
       case "bag":
         return bag("all", id);
       case "equip":
         await update((p) => (p.bag = id));
         return bag();
-      case "modes":
-        return modes();
-      case "daily":
-        return await daily();
-      case "guess":
-        return await daily(id);
-      case "rank":
-        return await rank();
-      case "start":
-      case "free":
-      case "practice":
-      case "where":
-      case "review":
-        return launch(a, id);
-      case "retry":
-        return launch(mode, mode === "quick" ? quick : round.t?.id);
-      case "hint":
-        return hint();
-      case "repeat":
-        return popup(talk("owl", round.q.why));
-      case "loc":
-        return await answer(t.name);
+      case "tab":
+        tab = id;
+        return passport();
+      case "passport":
+        return passport();
       case "answer":
-        return await answer(round.opts[id]);
+        return await result(round.q.options[id] === round.q.answer);
       case "typed":
-        return await answer(id);
-      case "timeout":
-        clearInterval(timer);
-        round.deadline = 0;
-        round.deck.splice(round.index);
-        return await finish();
+        return await result(correct(round.t, round.q, id));
+      case "result":
+        return await result(id);
+      case "pairs": {
+        const values = round.pairs.map((_, i) => $("#pair" + i).value);
+        if (values.includes("-1")) return popup("Completa les parelles.");
+        return await result(
+          values.every((v, i) => round.q.options[v] === round.pairs[i]),
+        );
+      }
+      case "clue":
+        return await clue();
       case "next":
-        if (++round.index < round.deck.length) return ask();
-        return await finish();
+        return round.index === round.ids.length ? finish() : ask();
     }
   } catch (e) {
-    console.warn(e);
-    popup(
-      a === "rank"
-        ? "No es pot consultar el rànquing ara."
-        : "No hem pogut desar els canvis. Comprova la connexió i torna a obrir el repte.",
-    );
+    console.error(e);
     world();
+    popup("Comprova la connexió. Torna a obrir el nivell.");
   } finally {
     busy = false;
   }
@@ -769,21 +708,9 @@ document.onclick = (e) => {
   const a = e.target.closest("[data-act]")?.dataset.act;
   if (a) act(...a.split(":"));
 };
-document.onkeydown = (e) => {
-  if (e.target.matches("path[data-act]") && ["Enter", " "].includes(e.key)) {
-    e.preventDefault();
-    act(...e.target.dataset.act.split(":"));
-  }
-};
 document.onsubmit = (e) => {
   e.preventDefault();
   act("typed", e.target.querySelector("input").value);
-};
-document.ondragover = (e) => e.preventDefault();
-document.ondrop = (e) => {
-  e.preventDefault();
-  if ($("#drag") && e.target.dataset.act?.startsWith("loc:"))
-    act(...e.target.dataset.act.split(":"));
 };
 document.onchange = (e) => {
   const x = e.target;
@@ -791,13 +718,10 @@ document.onchange = (e) => {
     prefs[x.dataset.option] = x.checked;
     options();
   }
-  if (x.id === "Dificultat") level = +x.value;
-  if (x.id === "temps") timed = x.checked;
-  if (x.id === "Territori") {
-    area = x.value;
-    modes();
+  if (x.id === "Dificultat") {
+    level = +x.value;
+    levels();
   }
-  if (x.id === "Disciplina") filter = x.value;
   if (x.id === "Records") bag(x.value);
 };
 $("#home").onclick = (e) => {

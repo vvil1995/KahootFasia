@@ -1,3 +1,4 @@
+import { academyStats } from "./academy.js";
 import { stats } from "./engine.js";
 export const pid = sessionStorage.getItem("fasiaVerseProfileId");
 const base =
@@ -69,12 +70,15 @@ export function update(fn) {
           cs = p.challenge_state || {},
           old = cs.travel;
         const s = { ...defaults(), ...structuredClone(old) };
-        const before = stats(s).gifts;
+        const before = s.academy?.paid.length || 0;
         fn(s);
-        const coins = stats(s).gifts - before;
+        const coins = (s.academy?.paid.length || 0) - before;
         s.rev = (old?.rev || 0) + 1;
         cs.travel = s;
-        cs.stats = { ...cs.stats, travel: stats(s) };
+        cs.stats = {
+          ...cs.stats,
+          travel: { ...cs.stats?.travel, ...stats(s), ...academyStats(s) },
+        };
         const body = { challenge_state: cs };
         if (coins) body.coins = Number(p.coins || 0) + coins;
         const eq = (x) => (x == null ? "is.null" : "eq." + x);

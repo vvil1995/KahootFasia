@@ -500,3 +500,124 @@ main > .avatar {
     font-size: 16px;
   }
 }
+.academy {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 20px auto;
+}
+.academy button {
+  min-width: 0;
+  font: 700 20px Georgia;
+  padding: 9px;
+}
+.academy span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16/10;
+  border-radius: 10px;
+  background: radial-gradient(#fff5cf, #d5c18c);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.academy img {
+  height: 100%;
+  max-width: 100%;
+}
+.academy .flag {
+  width: 30%;
+  margin: 1%;
+  height: auto;
+}
+.terrain {
+  width: 100%;
+  display: block;
+  background: #81d1de;
+  border-radius: 10px;
+  max-width: none;
+  touch-action: pan-x pan-y;
+}
+.viewport {
+  overflow: auto;
+  max-height: 46dvh;
+  position: relative;
+  background: #81d1de;
+}
+.viewport svg {
+  margin: auto;
+}
+.label {
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.tray {
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  border: 2px dashed #ffd575;
+  border-radius: 20px;
+}
+#piece {
+  touch-action: none;
+  cursor: grab;
+  position: relative;
+  z-index: 5;
+  min-width: 55px;
+  min-height: 55px;
+  display: grid;
+  place-items: center;
+}
+#piece svg {
+  overflow: visible;
+}
+.partial {
+  clip-path: inset(0 45% 0 0);
+}
+.award img,
+.flight {
+  height: 120px;
+}
+.flight {
+  animation: ride 1.4s ease;
+}
+@keyframes ride {
+  from {
+    transform: translateX(-40vw);
+  }
+}
+.card img {
+  display: block;
+}
+@media (max-width: 850px) {
+  .academy {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .academy button {
+    font-size: 17px;
+  }
+}
+.tray {
+  position: relative;
+}
+#detail {
+  position: absolute;
+  left: 8px;
+  pointer-events: none;
+}
+#detail svg path {
+  fill: #fff0c1;
+  stroke-width: 1px;
+}
+#piece.tiny {
+  border: 2px dashed #ffc947;
+  border-radius: 50%;
+  background: #ffffff24;
+}
+.viewport {
+  cursor: grab;
+}

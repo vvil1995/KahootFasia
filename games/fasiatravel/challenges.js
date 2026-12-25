@@ -55,3 +55,29 @@ function travelNotifications(state) {
   }
   return changed;
 }
+for (const [key, name] of Object.entries({
+  "flags-europa": "Banderes d’Europa",
+  "flags-africa": "Banderes d’Àfrica",
+  "flags-asia": "Banderes d’Àsia",
+  "flags-america-nord": "Banderes d’Amèrica del Nord, Central i Carib",
+  "flags-america-sud": "Banderes d’Amèrica del Sud",
+  "flags-oceania": "Banderes d’Oceania",
+  "flags-world": "Banderes del món",
+  "caps-world": "Capitals del món",
+  "build-world": "Construeix el món",
+  es: "Espanya",
+  cat: "Catalunya",
+  photos: "Monuments del món",
+  all: "Passaport mundial",
+})) {
+  travelChallenges.push({
+    id: "academy_" + key,
+    area: "travel",
+    stat: "travel." + key,
+    target: 1,
+    name: name.toUpperCase(),
+    condition: "Aconsegueix tots els segells de la categoria " + name + ".",
+    icon: "✈",
+    reward: { type: "travel", label: "Fita del passaport" },
+  });
+}

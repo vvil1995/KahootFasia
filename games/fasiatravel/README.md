@@ -1,39 +1,26 @@
-# Fàsia Travel · Primera expedició
+# Fàsia Travel 2.0
 
-L’accés des de Fàsia Verse conserva l’alumne i la imatge de perfil. Obrir directament el joc sense sessió activa una partida local sense crèdit. Des del directori arrel, executa `python -m http.server 8123` i després `python tests/travel.py` en una altra terminal. La prova substitueix les peticions a perfils per una rèplica en memòria.
+Des del catàleg de Fàsia Verse, obre el perfil de l’alumne i tria Fàsia Travel. Sense perfil, el navegador conserva una partida local sense monedes.
 
-## Campanya
+## Guia de classe
 
-Cada parada és un nivell amb tres dificultats que comparteixen puntuació i premi. Les estrelles, els bitllets permanents i els records es deriven de la millor marca. Un 10 amb pistes dona dues estrelles. El repàs posterior queda fora dels deu intents inicials. La pràctica permet estudiar sense obrir rutes. El passaport conserva les últimes 30 arribades. El país diari canvia a mitjanit UTC. El rànquing mostra fins a 30 alumnes amb almenys un domini.
+Cada minijoc té el seu progrés. Tria una zona i després la dificultat. Fàcil ofereix dues respostes, mitjana en proposa quatre o demana relacionar parelles, i difícil demana escriure. Les activitats de localització es fan directament al mapa. El trencaclosques sempre demana arrossegar. Els botons + i − canvien l’escala, i es pot desplaçar el mapa ampliat. A fàcil, «Centra» ajuda a situar la peça. L’ampliació lateral d’una peça petita és una referència visual.
 
-## Dades i ampliacions
+En qualsevol dificultat, un 80% obre el grup següent. El 90% dona dues estrelles i el 100% sense pistes en dona tres. El segell requereix el final de la zona. Un grup superat obre el següent per a les tres dificultats, amb marques separades. Cada grup oficial paga una sola moneda entre totes les dificultats. El repàs i la pràctica lliure no paguen ni desbloquegen. En el repte diari, el país canvia a mitjanit UTC. La primera resposta compta per a les estrelles i el nombre de pistes determina els punts.
 
-- `missions.js` defineix les regions, la seqüència i les parades. Conserva els identificadors i afegeix les regions al final de les disponibles. Actualitza el límit d’obertura d’`engine.js`, les opcions de filtre i el total d’estrelles quan s’ampliï la campanya.
-- `geo/maps.js` conté els contorns SVG. Les claus de cada mapa corresponen als identificadors de les parades. El mapamundi és equirectangular. Els mapes d’estudi estan ajustats a una finestra de 1000 × 560. No serveixen per mesurar distàncies. Cal ampliar també el mapa de trajectes per sortir d’Europa. Vegeu [fonts i autoria](geo/fonts.txt), [llicència dels mapes administratius](geo/maps.txt) i [llicència de banderes](geo/flags.txt).
-- `questions.js` construeix les proves per concepte. Cada àmbit necessita quatre respostes diferents per a la dificultat mitjana. Revisa els distractors, les traduccions i les pistes locals. `characters.js` conté personatges, maletes i transports.
-- `progress.js` desa les dades a profiles.challenge_state.travel i els recomptes a stats.travel. La revisió i el saldo condicionen l’actualització conjunta. El client genera les puntuacions. No hi ha validació antifrau al servidor. Els altres jocs comparteixen el camp JSON i no s’ha de jugar simultàniament amb el mateix perfil en diverses pestanyes. Cal connexió per al perfil escolar. Una ronda interrompuda torna a començar.
-- `challenges.js` s’integra al catàleg i a la cua del perfil. Els identificadors de les fites són estables. Quan arribin els avatars, caldrà conciliar les fites ja assolides amb owned_skins i owned_frames, també per als alumnes que les tinguin marcades com a completades.
-- Falten sis expedicions. Per a cada regió calen fitxes, geometries, coordenades, banderes quan correspongui, fotos acreditades, preguntes, rutes i records. L’Amèrica del Nord inclourà el Carib i l’Amèrica Central. L’Antàrtida pot fer servir bases científiques i accidents geogràfics en lloc de països.
+## Catàleg i criteris
 
-## Encàrrec visual pendent
+- 193 membres de l’ONU més la Santa Seu i Palestina. S’exclouen dependències i altres entitats amb reconeixement parcial com a nivells separats. Rússia figura a Europa, Egipte a Àfrica i Turquia, Xipre, el Caucas meridional i el Kazakhstan a Àsia. Amèrica Central i el Carib formen part d’Amèrica del Nord. L’Antàrtida només té geografia física.
+- Els 195 estats apareixen una vegada a cada final mundial. Banderes i Capitals intercalen continents. El trencaclosques mundial canvia de mapa en passar de continent. Es pot sortir després de cada resposta desada i tornar a obrir el mateix nivell i dificultat.
+- Els mapes són esquemàtics. Cada regió comparteix escala entre peces i tauler. Rússia es retalla a la vista europea, es prioritzen territoris principals i les Canàries es desplacen en els mapes estatals. Els contorns simplificats no resolen disputes territorials. Els accidents físics es representen amb punts de referència, no amb àrees o cursos fluvials sencers.
+- Ceuta i Melilla figuren amb les autonomies i no se sumen a les 50 províncies. La secció catalana cobreix 42 comarques i l’Aran, que té règim especial. La base territorial catalana correspon a la versió 2025. Vallès Occidental i Canàries admeten les dues capitals. Valladolid es presenta com a seu de la Junta, Yaren com a seu del govern de Nauru i Ramal·lah com a seu administrativa palestina.
 
-Cada record es presenta ara amb una postal fotogràfica del lloc. Per a les miniatures, es proposen WebP transparents de 512 × 512 amb un 8% de marge, sense text ni marc, llum càlida i perspectiva de tres quarts. Noms previstos dins d’assets/records.
+## Manteniment
 
-| Fitxer | Origen | Motiu |
-|---|---|---|
-| mad.webp | Madrid | Ventall de Sant Isidre |
-| and.webp | Andalusia | Rajola geomètrica de Granada |
-| gal.webp | Galícia | Petxina de pelegrí |
-| bal.webp | Illes Balears | Siurell de fang pintat |
-| bcn.webp | Barcelona | Drac de trencadís |
-| gir.webp | Girona | Mosca de Sant Narcís |
-| tar.webp | Tarragona | Castell humà en miniatura de fusta |
-| lle.webp | Lleida | Pera de Lleida |
-| fr.webp | França | Torre Eiffel en miniatura |
-| pt.webp | Portugal | Rajola blava portuguesa |
-| it.webp | Itàlia | Arc romà de pedra |
-| de.webp | Alemanya | Rellotge de cucut |
-| gb.webp | Regne Unit | Pont articulat de Londres |
-| gr.webp | Grècia | Branca d’olivera |
+El catàleg compartit és a geo/catalog.js, les col·leccions a content.js i la progressió a academy.js. puzzle.js reutilitza exactament el traçat de cada territori. Les dades anteriors es mantenen a challenge_state.travel. L’acadèmia utilitza el subobjecte academy amb claus de nivell i dificultat, intents, errors, sessions i premis. No s’importen marques de missions mixtes com si fossin finals especialitzats. Les fites noves no concedeixen avatars ni marcs. Cal connexió per al desament escolar. Evita jugar simultàniament amb el mateix perfil en altres jocs que escriuen al mateix document de desafiaments.
 
-Per al premi final calen un avatar llegendari d’explorador de 512 × 1024 i un marc quadrat transparent de 1024 × 1024 amb el centre lliure. Falta definir quines altres fites rebran avatars.
+Caràtules definitives recomanades: 1280 × 800 píxels, proporció 16:10, WebP, composició centrada i un marge del 10%. Una per cadascun dels vuit jocs. Els títols es dibuixen a la interfície.
+
+[Fonts i crèdits](geo/fonts.txt) · [Banderes](geo/flags.txt) · [Contorns administratius](geo/maps.txt)
+
+Des de l’arrel, executa `node tests/travel.mjs`. Per a les proves de navegador, arrenca `python -m http.server 8123` i executa `python tests/travel.py` en una altra terminal. Les proves de navegador intercepten les peticions a perfils.
