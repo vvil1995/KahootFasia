@@ -438,3 +438,65 @@ main > .avatar {
     height: 54px;
   }
 }
+.simple {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 900px;
+  margin: 20px auto;
+}
+.simple button {
+  font-size: clamp(18px, 3vw, 25px);
+  padding: 10px;
+  min-width: 0;
+}
+.simple span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  height: clamp(88px, 15vh, 155px);
+  background: #fff5da;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  color: #093153;
+  flex-wrap: wrap;
+}
+.simple img,
+.simple svg {
+  max-height: 100%;
+  margin: 0;
+  width: auto;
+  max-width: 100%;
+}
+.simple .flag {
+  width: 39%;
+}
+.simple strong {
+  font-size: 18px;
+}
+.choice {
+  min-height: 76px;
+  font-size: 22px;
+}
+#visual > .flag {
+  width: min(270px, 75vw);
+}
+#visual .map {
+  max-height: 46vh;
+}
+@media (max-width: 650px) {
+  .simple {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .simple span {
+    height: 100px;
+  }
+  .simple button {
+    padding: 6px;
+  }
+  .simple strong {
+    font-size: 16px;
+  }
+}

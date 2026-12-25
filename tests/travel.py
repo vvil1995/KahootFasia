@@ -37,13 +37,13 @@ with sync_playwright() as pw:
     def click(action):
         p.locator('button[data-act="'+action+'"]').first.tap()
     click('world')
-    assert p.locator('.avatar').count()==1
     files=[str(x.relative_to('games/fasiatravel')) for x in Path('games/fasiatravel/assets').glob('*/*.webp')]
     assert len(files)==38
     js('a=>Promise.all(a.map(src=>{let i=new Image;i.src=src;return i.decode()}))',files)
+    click('atlas')
+    assert p.locator('.avatar').count()==1
     click('region:0')
     click('trip:mad')
-    click('go:mad')
     click('arrive:mad')
     click('start:mad')
     p.wait_for_selector('#response')
@@ -51,12 +51,14 @@ with sync_playwright() as pw:
     js("""async()=>{const {stops}=await import('./missions.js');window.routes=stops;window.store=await import('./progress.js')}""")
     click('passport')
     click('world')
+    click('atlas')
     click('bag')
     click('bag:polar')
     click('equip:polar')
     p.wait_for_function("store.state.bag==='polar'")
     p.reload()
     click('world')
+    click('atlas')
     assert p.locator('img[src*="maletes/polar"]').count()==1
     js("""async()=>{const {stops}=await import('./missions.js');window.routes=stops;window.store=await import('./progress.js')}""")
     js("""async()=>{
@@ -75,6 +77,17 @@ with sync_playwright() as pw:
     assert not errors,errors
     js("""async()=>{
       const ui=await import('./ui.js')
+      for(const id of ['flag','spain','countries','capital','photo']){
+        await ui.act('quick',id)
+        for(let i=0;i<5;i++){
+          const {opts,q}=ui.round
+          if(opts.length!==2||!['flag','map','write','photo'].includes(q.mode))throw Error(id)
+          if(q.mode==='map')await ui.act('loc',q.t.id)
+          else await ui.act('answer',opts.indexOf(q.answer))
+          await ui.act('next')
+        }
+        if(ui.round.right!==5||store.person.coins!==50)throw Error('practice')
+      }
       const run=async(t,n,help=false)=>{
         await ui.act('arrive',t.id)
         await ui.act('start',t.id)

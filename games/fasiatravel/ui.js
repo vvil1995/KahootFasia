@@ -122,7 +122,32 @@ function map(
     .join("");
   return `<svg class="map" viewBox="0 0 1000 560" aria-label="Mapa interactiu">${svg}${extra}</svg>`;
 }
+const games = [
+  ["Banderes", "flag", flag(by("fr")) + flag(by("it"))],
+  ["Comunitats", "spain", map("cc", "and")],
+  ["Països", "countries", map("europe", "it")],
+  ["Capitals", "capital", flag(by("fr")) + "<strong>París</strong>"],
+  ["Monuments", "photo", photo(by("fr"))],
+  ["Viatges", "atlas", asset("vehicles/avio")],
+];
 function world() {
+  screen(
+    "Què vols practicar?",
+    '<section class="simple">' +
+      games
+        .map(([name, id, picture]) =>
+          button(
+            "<span>" + picture + "</span>" + name,
+            id === "atlas" ? "atlas" : "quick:" + id,
+          ),
+        )
+        .join("") +
+      "</section>" +
+      row(button("Passaport", "passport") + button("Més opcions", "modes")),
+    "cover",
+  );
+}
+function atlas() {
   const markers = regions
     .map((r) => {
       const x = ((r.x + 180) * 1000) / 360,
@@ -151,7 +176,7 @@ function world() {
           : "Benvingut a l’agència! Comença a Madrid. Obre la fitxa i prepara el teu primer viatge.",
       ) +
       `<div class="atlas"><section>${map("world", "", false, [], false, markers)}${row(button(asset("interficie/passaport") + "Passaport", "passport", "tool") + button(asset("maletes/" + s.bag) + "Maleta", "bag", "tool") + button("Altres reptes", "modes") + button("Rànquing", "rank"))}</section><section class="regions">${regions.map((r) => button(asset("guies/" + r.guide + "-" + r.id) + `<span>${r.r + 1}. ${r.name}<small>${!r.map ? "Pròximament " + r.intro : unlocked(s, r.r) ? group(r.r).filter((t) => s.best[t.id]?.stars).length + " / " + group(r.r).length : "Completa " + regions[r.r - 1].name}</small></span>`, "region:" + r.r, "dest", unlocked(s, r.r) ? "" : "disabled")).join("")}</section></div>`,
-    "cover",
+    "world",
   );
 }
 function region(i) {
@@ -200,43 +225,6 @@ function transport(t) {
   if (Math.abs(origin.x - t.x) > 15 || Math.abs(origin.y - t.y) > 11)
     return "avio";
   return t.vehicle;
-}
-function ticket(t) {
-  const origin = by(s.history.at(-1)) || by("bcn");
-  if (s.visits.includes(t.id)) return travel(t);
-  const dx = t.x - origin.x,
-    dy = t.y - origin.y;
-  const direction =
-    Math.abs(dx) * 0.72 > Math.abs(dy)
-      ? dx > 0
-        ? "est"
-        : "oest"
-      : dy > 0
-        ? "nord"
-        : "sud";
-  const r = regions[t.r];
-  screen(
-    "Bitllet · " + t.name,
-    talk(
-      "pilot",
-      "De " +
-        origin.city +
-        " a " +
-        t.city +
-        ". En quina direcció anem principalment?",
-    ) +
-      `<section class="panel">${asset("vehicles/" + transport(t), vehicles[transport(t)], "large")}<h2>${vehicles[transport(t)]} · ${t.city}</h2><p>El nord és a dalt. El punt blau és la sortida.</p>${map("route", "", false, [], false, [origin, t].map((v, i) => `<circle cx="${((v.x + 180) * 1000) / 360}" cy="${((90 - v.y) * 560) / 180}" r="2" fill="${i ? "#e65321" : "#003957"}"/>`).join("")).replace("0 0 1000 560", "464 103 115 73")}${row(
-        shuffle(["nord", "sud", "est", "oest"])
-          .map((v) =>
-            button(
-              v,
-              v === direction ? "go:" + t.id : "direction:" + direction,
-            ),
-          )
-          .join(""),
-      )}<div id="direction"></div></section>`,
-    "region:" + r.r,
-  );
 }
 function travel(t) {
   const list = group(t.r),
@@ -299,11 +287,10 @@ function sheet(t, practice = false) {
     t.r === 2 ? t.name : t.r === 1 ? "Catalunya · Espanya" : "Espanya";
   screen(
     t.name,
-    talk(
-      "owl",
-      "Busca el territori daurat. Pots tornar a llegir la fitxa abans de començar.",
-    ) +
-      `<article class="paper"><section>${flag(t)} ${destination}<h2>${t.capital} · Capital</h2>${map(r.map, t.id)}<p>${t.county ? "Comarca · " + t.county + "<br>" : ""}${t.fact}</p></section><section>${photo(t)}<h2>${t.monument} · ${t.city}</h2><p>${t.language} · ${t.food}</p><p>${t.type} · ${t.land} / Fauna · ${t.animal}</p>${t.story}</section></article>` +
+    '<section class="narrow">' +
+      (t.r === 2 ? flag(t) + "<h2>Capital · " + t.capital + "</h2>" : "") +
+      map(r.map, t.id) +
+      "</section>" +
       row(
         difficulty() +
           button(
@@ -361,10 +348,19 @@ function modes() {
         button("País misteriós", "daily") +
           button("On som?", "where") +
           button(
-            "Repàs · " + s.mistakes.length,
+            "Repàs · " +
+              s.mistakes.filter((k) => {
+                const [id, c] = k.split(".");
+                return by(id) && bank(by(id)).some((q) => q.cat === c);
+              }).length,
             "review",
             "",
-            s.mistakes.length ? "" : "disabled",
+            s.mistakes.filter((k) => {
+              const [id, c] = k.split(".");
+              return by(id) && bank(by(id)).some((q) => q.cat === c);
+            }).length
+              ? ""
+              : "disabled",
           ),
       ),
   );
@@ -374,7 +370,13 @@ function daily(guess) {
     pool = group(2);
   const t = pool[Math.floor(Date.parse(date) / 86400000) % pool.length];
   const today = s.day?.date === date ? s.day : { date, n: 1 };
-  const clues = [t.animal, t.food, t.language, t.monument, t.capital];
+  const clues = [
+    flag(t),
+    map("europe", t.id),
+    t.capital,
+    t.name[0] + "…",
+    t.name,
+  ];
   if (guess && today.score == null) {
     return update((p) => {
       if (p.day?.date === date && p.day.score != null) return;
@@ -394,14 +396,14 @@ function daily(guess) {
         .map(
           (v, i) =>
             "<p>" +
-            ["Animal", "Cuina", "Idioma", "Monument", "Capital"][i] +
+            ["Bandera", "Mapa", "Capital", "Primera lletra", "País"][i] +
             " · " +
             v +
             "</p>",
         )
         .join(
           "",
-        )}${today.score != null ? flag(t) + "<h2>" + t.name + " · " + today.score + " / 5 punts</h2>Torna demà!" : row(pool.map((v) => button(v.name, "guess:" + v.id)).join(""))}</div>`,
+        )}${today.score != null ? flag(t) + "<h2>" + t.name + " · " + today.score + " / 5 punts</h2>Torna demà!" : row((level ? pool : [t, pool[(pool.indexOf(t) + 1) % pool.length]].sort((a, b) => a.name.localeCompare(b.name))).map((v) => button(v.name, "guess:" + v.id)).join(""))}</div>`,
     "modes",
   );
 }
@@ -409,6 +411,7 @@ function begin(deck, t = null, practice = false) {
   if (!deck.length) return modes();
   round = {
     deck,
+    count: deck.length,
     t,
     practice,
     index: 0,
@@ -458,32 +461,26 @@ function ask() {
           : "") +
         (level === 0 ? "<p>Zones verdes · " + r.opts.join(" o ") + "</p>" : "")
       : row(r.opts.map((a) => locationButton(q, a)).join(""));
-  if (q.mode === "pair") {
-    r.pairs = shuffle(r.opts).map((name) => stops.find((v) => v.name === name));
-    controls =
-      r.pairs
-        .map((v, i) =>
-          row(
-            (q.cat === "flag" ? flag(v, "Bandera " + (i + 1)) : v.capital) +
-              select("Parella" + i, { "-1": "Tria…", ...r.opts }, -1),
-          ),
-        )
-        .join("") + button("Comprova", "pairs");
-  }
-  if (level === 0 && q.cat !== "map" && !visual)
-    visual = map(regions[t.r].map, t.id);
+  if (q.cat === "capital") visual = flag(t);
   if (q.cat === "map" && level === 2 && onMap)
     visual = visual.replaceAll('class="active"', 'class="active mute"');
-  const back = r.t && !r.practice ? "sheet:" + r.t.id : "modes";
+  const back =
+    mode === "quick"
+      ? "world"
+      : r.t && !r.practice
+        ? "sheet:" + r.t.id
+        : "modes";
   screen(
-    (r.index >= 10 ? "Repàs" : "Prova " + (r.index + 1) + " / 10") +
+    (r.index >= r.count
+      ? "Repàs"
+      : "Prova " + (r.index + 1) + " / " + r.count) +
       " · " +
       r.right +
       " encerts",
     `<section class="quiz"><b id="clock"></b>${talk(q.cat === "photo" ? "cam" : q.cat === "map" ? "owl" : "hulk", q.prompt)}<div id="visual">${visual}</div><div id="response">${controls}<p>${button("Pista · " + (2 - r.hints), "hint", "", r.hints >= 2 ? "disabled" : "")}</p><div id="hint"></div></div></section>`,
     back,
   );
-  if (r.deadline && r.index < 10)
+  if (r.deadline && r.index < r.count)
     timer = setInterval(() => {
       const left = Math.ceil((r.deadline - Date.now()) / 1000);
       $("#clock").textContent = left + " s";
@@ -545,7 +542,7 @@ async function answer(value) {
   $("#response").inert = true;
   const q = r.q,
     ok = accepts(value, q.answer),
-    first = r.index < 10;
+    first = r.index < r.count;
   if (ok) {
     beep();
     if (first) r.right++;
@@ -568,22 +565,25 @@ async function answer(value) {
       }
     });
   }
-  if (r.index === 9) r.deck.push(...shuffle(r.wrong));
+  if (r.index === r.count - 1) r.deck.push(...shuffle(r.wrong));
   $("#response").inert = false;
+  $("#visual").innerHTML = "";
+  $(" .quiz aside").remove();
+
   $("#response").innerHTML =
-    `<article class="feedback"><h2>${ok ? "Molt bé!" : "Ho repassarem"}</h2><b>${q.answer}</b><p>${q.why}</p>${q.mode === "pair" ? r.pairs.map((v) => row((q.cat === "flag" ? flag(v) : v.capital) + " · " + v.name)).join("") : ""}${q.cat === "map" ? map(regions[q.t.r].map, q.t.id) : q.cat === "flag" ? flag(q.t) : ""}${button("Torna a llegir", "repeat")}${button(r.index + 1 === r.deck.length ? "Resultat" : "Continua", "next", "gold")}</article>`;
+    `<article class="feedback"><h2>${ok ? "Molt bé!" : "Ho repassarem"}</h2><h2>${q.answer}</h2>${q.cat === "capital" ? "<p>" + q.why + "</p>" : ""}${q.cat === "photo" ? photo(q.t) : ""}${q.cat === "map" ? map(regions[q.t.r].map, q.t.id) : q.cat === "flag" ? flag(q.t) : ""}${button("Torna a llegir", "repeat")}${button(r.index + 1 === r.deck.length ? "Resultat" : "Continua", "next", "gold")}</article>`;
   $("#response").scrollIntoView({ block: "nearest" });
 }
 async function finish() {
   const r = round,
     t = r.t,
     n = r.right,
-    k = stars(n, r.hints),
+    k = stars((n * 10) / r.count, r.hints),
     campaign = t && !r.practice;
   const coins = await update((p) => {
     p.rounds++;
     p.correct += n;
-    p.total += 10;
+    p.total += r.count;
     if (campaign) {
       const old = p.best[t.id] || { score: 0, stars: 0 };
       p.best[t.id] = {
@@ -595,7 +595,7 @@ async function finish() {
   const success = campaign && k;
   const next = success && stops[stops.indexOf(t) + 1];
   screen(
-    n + " / 10 encerts inicials",
+    n + " / " + r.count + " encerts",
     `<section class="panel"><h2>${"★".repeat(k) + "☆".repeat(3 - k)}</h2><p>Repàs · ${r.reviewed} / ${r.wrong.length} · Pistes · ${r.hints}</p>${success ? asset("maletes/" + s.bag, "", "mini") + "<h2>" + t.gift + "</h2>" + t.story + "<p>Bitllet de ruta disponible" + (coins ? " · +1 moneda" : "") + "</p>" + (complete(s, t.r) ? asset("segells/" + regions[t.r].id, "Segell regional", "large") : "") : campaign ? "Calen 8 encerts inicials. Torna a mirar la fitxa." : "Pràctica completada."}</section>` +
       row(
         button("Torna-hi", "retry") +
@@ -604,7 +604,7 @@ async function finish() {
             : "") +
           button(
             campaign ? "Rutes" : "Altres reptes",
-            campaign ? "region:" + t.r : "modes",
+            campaign ? "region:" + t.r : mode === "quick" ? "world" : "modes",
             "gold",
           ),
       ),
@@ -631,7 +631,31 @@ async function rank() {
       "</section>",
   );
 }
+let quick;
 function launch(action, id) {
+  if (action === "quick") {
+    mode = action;
+    quick = id;
+    level = 0;
+    timed = false;
+    const category = ["countries", "spain"].includes(id) ? "map" : id;
+    const targets = id === "photo" ? stops : group(id === "spain" ? 0 : 2);
+    const pool = shuffle(
+      targets
+        .flatMap(bank)
+        .filter(
+          (q) =>
+            q.cat === category &&
+            q.mode !== "highlight" &&
+            q.mode !== "country" &&
+            q.mode !== "flags",
+        ),
+    );
+    const deck = pool.slice(0, 5);
+    if (deck.length < 5) deck.push(pool[0]);
+    return begin(deck, null, true);
+  }
+
   mode = action;
   const t = by(id);
   if (action === "review") {
@@ -652,23 +676,11 @@ function launch(action, id) {
       true,
     );
   }
-  if (action === "where")
-    return begin(
-      shuffle(stops)
-        .slice(0, 10)
-        .map((t) =>
-          bank(t).find((q) => q.mode === "photo" && q.answer === t.name),
-        ),
-      null,
-      true,
-    );
+  if (action === "where") return begin(generate(stops, "photo", 5), null, true);
   if (t) {
-    const prior = group(t.r).filter(
-      (v) => v.id !== t.id && s.best[v.id]?.stars,
-    );
-    const deck = generate([t], action === "free" ? filter : "");
-    if (prior.length && action === "start")
-      deck.splice(7, 3, ...generate(prior, "", 3));
+    const deck =
+      action === "free" ? generate([t], filter) : generate(group(t.r));
+    if (action === "start") deck[0] = bank(t)[0];
     return begin(deck, t, action === "free");
   }
   begin(generate(area === "all" ? stops : [by(area)], filter), null, true);
@@ -687,12 +699,11 @@ async function act(a, id) {
         return world();
       case "region":
         return region(+id);
+      case "atlas":
+        return atlas();
+      case "quick":
+        return launch(a, id);
       case "trip":
-        return await ticket(t);
-      case "direction":
-        $("#direction").textContent =
-          "Mira el punt taronja. La direcció és " + id + ".";
-        return;
       case "go":
         return await travel(t);
       case "arrive":
@@ -722,21 +733,11 @@ async function act(a, id) {
       case "review":
         return launch(a, id);
       case "retry":
-        return launch(mode, round.t?.id);
+        return launch(mode, mode === "quick" ? quick : round.t?.id);
       case "hint":
         return hint();
       case "repeat":
         return popup(talk("owl", round.q.why));
-      case "pairs": {
-        const values = round.pairs.map((v, i) => $("#Parella" + i).value);
-        if (values.includes("-1"))
-          return popup("Tria una resposta per a cada parella.");
-        return await answer(
-          round.pairs.every((v, i) => round.opts[values[i]] === v.name)
-            ? round.q.answer
-            : "",
-        );
-      }
       case "loc":
         return await answer(t.name);
       case "answer":
