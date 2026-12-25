@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 
 row = dict(id='test',role='student',coins=21,owned_skins=['old'],
-           challenge_state={'stats':{'fasiadoku':{'levels':300}},'pending':[{'title':'Primer'}]})
+           challenge_state={'travelNewsQueued':True,'stats':{'fasiadoku':{'levels':300}},'pending':[{'title':'Primer'}]})
 
 def api(route):
     req=route.request

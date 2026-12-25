@@ -1,0 +1,44 @@
+FÀSIA TRAVEL · Fonts i llicències
+
+Mapamundi i Europa · Natural Earth, domini públic, 1:110m i 1:50m.
+https://www.naturalearthdata.com/
+Comunitats i províncies · Click That ’Hood, MIT (maps.txt).
+https://github.com/codeforgermany/click_that_hood/tree/main/public/data
+Contorns simplificats i retallats per al joc. Les rutes són esquemàtiques.
+Banderes · https://github.com/lipis/flag-icons (MIT, flags.txt)
+
+Fotografies de Wikimedia Commons · reduïdes i convertides a WebP.
+Cada adaptació conserva la llicència indicada.
+https://creativecommons.org/licenses/by-sa/3.0/
+https://creativecommons.org/licenses/by-sa/3.0/de/
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/2.0/
+
+mad · Tim Adams | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg
+
+and · Slaunger | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Alhambra_evening_panorama_Mirador_San_Nicolas_sRGB-1.jpg
+
+gal · Fernando | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Santiago_cathedral_2021.jpg
+
+bal · Thomas Wolf, www.foto-tw.de | CC BY-SA 3.0 de | https://commons.wikimedia.org/wiki/File:Kathedrale_von_Palma_II.jpg
+
+bcn · ProtoplasmaKid | CC BY 4.0  | https://commons.wikimedia.org/wiki/File:Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg
+
+gir · Fernando | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Girona_Cathedral_2020_-_cloister.jpg
+
+tar · Fernando | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:FP_Tarragona_Cathedral_2026_-_Amphitheatre.jpg
+
+lle · Fernando | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:FP_Seu_Vella_2026_-_view_from_lift.jpg
+
+fr · Benh LIEU SONG | Public domain | https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg
+
+it · FeaturedPics | CC BY-SA 4.0  | https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg
+
+de · Thomas Wolf, www.foto-tw.de | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg
+
+pt · Alvesgaspar | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Torre_Bel%C3%A9m_April_2009-4a.jpg
+
+gr · Steve Swayne | CC BY 2.0  | https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg
+
+gb · Fuzzypiggy | CC BY-SA 3.0  | https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg
