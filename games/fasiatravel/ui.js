@@ -13,7 +13,7 @@ const esc = (v) =>
     .replaceAll('"', "&quot;");
 const img = (path, alt = "", cls = "") =>
   `<img class="${cls}" src="${path}" alt="${esc(alt)}">`;
-const asset = (file, ...args) => img("assets/" + file + ".webp", ...args);
+const asset = (file, ...args) => img("assets/" + file + ".webp" + (file === "segells/espanya" ? "?v=e6b72fe7" : ""), ...args);
 const photo = (t) =>
   img("geo/" + t.id + ".webp", "Fotografia del monument", "photo");
 const flag = (t, label = "Bandera") =>
